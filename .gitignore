@@ -1,0 +1,10 @@
+# Copias de trabajo locales y artefactos pesados que no se publican
+outputs/
+work/
+*.zip
+node_modules/
+.env
+__pycache__/
+*.pyc
+*.log
+Thumbs.db

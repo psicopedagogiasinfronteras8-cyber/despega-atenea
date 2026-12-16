@@ -1,0 +1,14 @@
+{
+  "name": "Despega · Práctica y repaso",
+  "short_name": "Despega",
+  "description": "Práctica con repaso espaciado para fortalecer tu permanencia estudiantil. Sin cuenta; los datos quedan en tu navegador.",
+  "lang": "es-CO",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6fd",
+  "theme_color": "#5440df",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

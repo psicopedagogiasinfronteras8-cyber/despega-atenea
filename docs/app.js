@@ -5250,6 +5250,8 @@ const templateActions=new Map([
  ["click\texportMetrics()",function(event){exportMetrics()}],
  ["click\ttoggleShared()",function(event){toggleShared()}],
  ["click\twipeAllData()",function(event){wipeAllData()}],
+ ["click\timportData()",function(event){importData()}],
+ ["change\thandleImportFile(this)",function(event){handleImportFile(this)}],
  ["click\tresolvePath()",function(event){resolvePath()}],
  ["click\ts.follow.wait=true;s.follow.day=dateLocal(3);save();go(view)",function(event){s.follow.wait=true;s.follow.day=dateLocal(3);save();go(view)}],
  ["click\tseek()",function(event){seek()}],
@@ -5541,7 +5543,7 @@ async function ingest(files){
 
 const lists=Object.values(BANCO_EJERCICIOS)
 ;[['Si un precio de $80.000 baja 25 %, ¿cuánto cuesta ahora?','El descuento es una cuarta parte.','Cuesta $60.000. Resta $20.000 al precio inicial.'],['¿Cómo compruebas si dos razones son equivalentes?','Prueba con 2/3 y 4/6.','Compara sus productos cruzados. Por ejemplo, 2 × 6 = 3 × 4.'],['¿Cómo distingues la tesis de un ejemplo?','Piensa en qué se defiende y con qué se apoya.','La tesis es la postura central. Un ejemplo la ilustra o la apoya.'],['¿Cómo verificas si entendiste un párrafo?','Cierra el texto e intenta reconstruirlo.','Explícalo con tus palabras y contrasta las ideas con el original.']].forEach(([pregunta,pista,explicacion],i)=>lists[i>>1].push({id:'base'+i,pregunta,pista,explicacion}))
-const names=['Razonamiento cuantitativo','Lectura crítica'],goals=['Resolver tres problemas y explicar mis cálculos','Identificar las ideas clave en tres textos'],all=lists.flat(),key='despega.atenea.1',scheduler=FSRS.fsrs(),el=id=>document.getElementById(id),main=document.querySelector('main'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;').replaceAll('`','&#96;'),stamp=x=>new Date(x).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),fresh=()=>({cards:{},history:[],notes:[],retry:[],routes:[]}),aiLocal=location.hostname==='127.0.0.1'&&location.port==='4217',sharedKey='despega.shared'
+const names=['Razonamiento cuantitativo','Lectura crítica'],goals=['Resolver tres problemas y explicar mis cálculos','Identificar las ideas clave en tres textos'],all=lists.flat(),key='despega.atenea.1',scheduler=FSRS.fsrs(),el=id=>document.getElementById(id),main=document.querySelector('main'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;').replaceAll('`','&#96;'),stamp=x=>new Date(x).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),fresh=()=>({cards:{},history:[],notes:[],retry:[],routes:[],confLog:[]}),aiLocal=location.hostname==='127.0.0.1'&&location.port==='4217',sharedKey='despega.shared'
 let s=fresh(),view=0,draft,audio,options,shared=false,storageWarn='',firstRender=true
 let expectedData=null,expectedMode=null,storageConflict=false,writerMode='starting',releaseWriter=null
 function plainObject(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}
@@ -5564,6 +5566,7 @@ function readState(){
  v.history=asArray(v.history).filter(h=>h&&typeof h==='object'&&!Array.isArray(h)).map(h=>({...h,results:asArray(h.results)}))
  v.notes=asArray(v.notes).filter(x=>typeof x==='string');v.materials=asArray(v.materials).filter(x=>typeof x?.name==='string'&&typeof x.text==='string').slice(0,20)
  v.retry=asArray(v.retry).filter(x=>typeof x==='string')
+ v.confLog=asArray(v.confLog).filter(x=>x&&typeof x==='object'&&!Array.isArray(x)&&['Baja','Media','Alta'].includes(x.conf)&&typeof x.ok==='boolean').map(x=>({id:String(x.id||''),conf:x.conf,ok:x.ok,date:+x.date||0})).slice(-300)
  v.routes=asArray(v.routes).filter(r=>r&&typeof r==='object'&&typeof r.name==='string'&&Array.isArray(r.rows)).map(r=>({...r,rows:r.rows.filter(x=>x&&typeof x==='object'&&typeof x.pregunta==='string').map(x=>({...x,pista:typeof x.pista==='string'?x.pista:'',explicacion:typeof x.explicacion==='string'?x.explicacion:''}))}))
  if(v.active&&typeof v.active==='object'&&!Array.isArray(v.active)&&Array.isArray(v.active.ids)&&Number.isFinite(+v.active.index)){
   v.active.ids=v.active.ids.filter(x=>typeof x==='string')
@@ -5682,7 +5685,8 @@ function paintPrivacy(){
  <div class="dirBody privacyBody">
  <p><strong>No hay cuenta ni servidor remoto de Despega.</strong> Lo que escribes se guarda en el almacenamiento de este navegador. Si compartes el equipo, otra persona que abra este navegador podría verlo.</p>
  <div class="note"><strong>En esta copia:</strong> ${cards} ${cards===1?'reto valorado':'retos valorados'} · ${sessions} ${sessions===1?'sesión cerrada':'sesiones cerradas'} · ${notes} ${notes===1?'idea':'ideas'} · ${routes} ${routes===1?'materia':'materias'}. <button class="soft" data-onclick="exportData()">Descargar copia</button></div>
- <details open><summary>Qué se guarda y para qué</summary><ul><li>Materias, preguntas, explicaciones y apuntes que eliges guardar.</li><li>Respuestas, intentos, confianza, dudas y notas.</li><li>Valoraciones y fechas de repaso calculadas con FSRS.</li><li>Seguimiento de una fecha y un estado general.</li><li>Preferencias de esta demo, como el aviso leído.</li></ul><p>La finalidad es mostrarte tu avance y programar repasos. Esta copia no usa los datos para publicidad ni los envía a un servidor de Despega.</p><p>El borrador se pierde al recargar. Puedes conservarlo con «Guardar apuntes».</p></details>
+ <div class="note"><strong>Restaurar una copia</strong><p>Importa un archivo <code>.json</code> que exportaste desde Despega. Reemplaza los datos actuales de este navegador.</p><button class="soft" data-onclick="importData()">Importar paquete</button><input type="file" id="importFile" accept=".json,application/json" hidden data-onchange="handleImportFile(this)"><div id="importMsg" role="status" hidden></div></div>
+ <details open><summary>Qué se guarda y para qué</summary><ul><li>Materias, preguntas, explicaciones y apuntes que eliges guardar.</li><li>Respuestas, intentos, confianza, dudas y notas.</li><li>Tu marca de confianza previa y tu valoración de cada pregunta, para compararlas en Avance.</li><li>Valoraciones y fechas de repaso calculadas con FSRS.</li><li>Seguimiento de una fecha y un estado general.</li><li>Preferencias de esta demo, como el aviso leído.</li></ul><p>La finalidad es mostrarte tu avance y programar repasos. Esta copia no usa los datos para publicidad ni los envía a un servidor de Despega.</p><p>El borrador se pierde al recargar. Puedes conservarlo con «Guardar apuntes».</p></details>
  <details><summary>Dónde se guarda y cuánto dura</summary><p>En <code>localStorage</code>, bajo la clave <code>${esc(key)}</code>, hasta que borres los datos del navegador o uses el botón de borrado. No hay cifrado: el almacenamiento local no protege el contenido de otra persona con acceso al mismo perfil.</p><p>${shared?'<strong>Modo equipo compartido activo:</strong> los datos se guardan en <code>sessionStorage</code> y se borran al cerrar la pestaña; si el navegador restaura la sesión, podrían conservarse. Si dejas la pestaña abierta, la siguiente persona podría verlos.':'Si usas un equipo compartido, activa el modo equipo compartido o borra los datos al terminar.'}</p></details>
  <details><summary>Tutor de estudio e IA</summary><p>La búsqueda en tus notas ocurre en esta página. ${aiLocal?'Esta copia está abierta en el servidor local: el botón de IA envía tu pregunta y hasta tres fragmentos a Ollama en tu equipo. No se envían a Despega.':'El botón de IA local solo funciona si abres esta copia desde <code>127.0.0.1:4217</code> con Ollama activo. En esta copia publicada no se envía nada a un servidor de IA.'}</p><p>Si abres Google, Google Académico, PubMed u otro portal, ese sitio recibe la búsqueda o la página que visites según sus propias políticas. Cuando abres la edición web desde GitHub Pages, el alojamiento registra tu dirección IP por seguridad.</p></details>
  <details><summary>Otras páginas del proyecto</summary><p>Si abres la matriz de cobertura en el mismo navegador, puede guardar datos bajo otra clave <code>despega.*</code>. El borrado de Despega se limita a los datos y preferencias de esta aplicación. No incluye datos que hayas enviado a Google, PubMed u otros sitios.</p></details>
@@ -5727,6 +5731,25 @@ function exportMetrics(){
  setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 function exportData(){let data={app:'Despega',exportedAt:new Date().toISOString(),aviso:'Este archivo contiene datos personales guardados en el navegador. Guárdalo en un lugar seguro.',state:s};let url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='despega-mis-datos.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+function importData(){el('importFile')?.click()}
+function importMsg(t){const n=el('importMsg');if(n){n.hidden=false;n.textContent=t}}
+function handleImportFile(input){handleImport(input?.files?.[0]);if(input)input.value=''}
+async function handleImport(file){
+ if(!file)return
+ if(!['exclusive','session'].includes(writerMode))return importMsg('Este navegador bloqueó el guardado: no se puede importar en este momento.')
+ if(file.size>5*1024*1024)return importMsg('Ese archivo supera los 5 MB. Exporta la copia de nuevo desde Despega.')
+ let data;try{data=JSON.parse(await file.text())}catch{return importMsg('No se pudo leer el archivo. Debe ser un JSON exportado desde Despega.')}
+ let st=data&&data.app==='Despega'&&data.state&&typeof data.state==='object'?data.state:(data&&typeof data.state==='object'&&!Array.isArray(data.state)?data.state:data)
+ if(!st||typeof st!=='object'||Array.isArray(st)||(!st.cards&&!st.history&&!st.routes&&!st.notes))return importMsg('Ese archivo no parece un paquete de Despega.')
+ if(!confirm('Esto reemplaza los datos actuales de este navegador ('+Object.keys(s.cards||{}).length+' retos valorados) con los del archivo. ¿Continuar?'))return importMsg('No se importó nada. Tus datos siguen igual.')
+ const payload=JSON.stringify(st)
+ try{
+  if(shared||writerMode==='session'){sessionStorage.setItem(key,payload)}
+  else{localStorage.setItem(key,payload);expectedData=payload;try{sessionStorage.removeItem(key)}catch{}}
+ }catch{return importMsg('No se pudo guardar en este navegador. El almacenamiento puede estar lleno o bloqueado.')}
+ s=readState();migrate();hydrate();updatePrivacyBar();go(0);paintPrivacy()
+ importMsg('Paquete importado: '+Object.keys(s.cards||{}).length+' retos valorados, '+(s.history||[]).length+' sesiones, '+(s.notes||[]).length+' ideas.')
+}
 const bio=[
 ['¿Qué significa que una bacteria sea procariota?','Piensa en dónde está su material genético.','Es una célula sin núcleo delimitado por una membrana. Tiene material genético, aunque no esté encerrado en un núcleo.','Procariotas'],
 ['Una levadura tiene una sola célula. ¿Eso basta para clasificarla como bacteria?','La cantidad de células y el tipo de célula son criterios diferentes.','No. Las levaduras son hongos unicelulares y eucariotas. Tienen núcleo, a diferencia de las bacterias.','Levaduras'],
@@ -6069,6 +6092,7 @@ if(!a?.show||!q?.explicacion||!Number.isInteger(j)||j<0||j>3)return
 const c=reviewCard(q),now=new Date()
 const card=scheduler.next(c,now,j+1).card
 recordPractice(a,j)
+if(a.conf)(s.confLog??=[]).push({id,conf:a.conf,ok:j>=2,date:Date.now()}),s.confLog=s.confLog.slice(-300)
 a.index++;(a.results??=[]).push({id,j});s.retry=(s.retry||[]).filter(x=>x!==id);s.attempts??={};if(j<2)s.attempts[id]=a.text;else delete s.attempts[id];s.cards[id]=card;s.hard??={};s.wins??={};if(j<2)s.hard[id]=true;if(j>=2&&s.hard[id]){s.wins[id]=Date.now();delete s.hard[id]}
 a.feedback=j<2?(a.conf==='Alta'?'Tenías mucha confianza en tu respuesta. ':' '):'';a.conf=a.text=a.explain='';a.show=a.hint=a.usedHint=a.skipped=false;delete a.reference;go(a.index===a.ids.length?5:1);if(innerWidth<=760)el('task')?.scrollIntoView()}
 function finish(){
@@ -6121,6 +6145,18 @@ function startReview(newOnly){
  if(cards.length)start(true,cards)
 }
 
+function calibration(){
+ const log=asArray(s.confLog)
+ if(log.length<3)return''
+ const rows=['Baja','Media','Alta'].map(l=>{const g=log.filter(x=>x.conf===l);return{l,n:g.length,ok:g.filter(x=>x.ok).length}})
+ const high=rows[2],low=rows[0]
+ let read
+ if(high.n>=3&&high.ok/high.n<.6)read='Sueles marcar «Alta» aunque la respuesta no quede completa: antes de comparar, explica el procedimiento en una línea.'
+ else if(low.n>=3&&low.ok/low.n>.75)read='Cuando marcas «Baja» casi siempre aciertas: puedes confiar más en tu primer intento.'
+ else if(high.n>=3&&high.ok/high.n>=.75)read='Tu confianza «Alta» coincide con tus aciertos: ya distingues lo que dominas.'
+ else read='Tus marcas de confianza y tus valoraciones todavía no coinciden mucho. Sigue marcando antes de comparar.'
+ return `<details class="reviewGroup" open><summary>Tu confianza <span>${log.length}</span></summary><p>${log.length===1?'Reto con marca previa':'Retos con marca previa'}, guardados en este navegador. Compara lo que esperabas con cómo te fue.</p><div class="grid rates calib">${rows.map(x=>`<div class="soft"><strong>${x.l}</strong><b>${x.ok} de ${x.n}</b><small>${x.n?Math.round(x.ok/x.n*100):0}% acertaste</small></div>`).join('')}</div><p>${read}</p></details>`
+}
 function progress(){
  const personal=ownQuestions(),personalIds=new Set(personal.map(q=>q.id))
  const practiced=personal.filter(q=>s.cards[q.id]?.reps>0)
@@ -6136,6 +6172,7 @@ function progress(){
  ${s.active?'<button class="primary" data-onclick="go(1)">Retomar sesión abierta</button>':''}
  ${personal.length?`<h2>Mis materias</h2>${lists.map((qs,i)=>({qs,i})).filter(({i})=>!isExampleMatter(i)).map(({qs,i})=>{const count=qs.filter(q=>s.cards[q.id]?.reps>0).length;return `<div class="note"><strong>${names[i]}</strong><p>${count} de ${qs.length} preguntas valoradas</p>${qs.length?bar(count,qs.length,'Preguntas valoradas en '+names[i]):''}</div>`}).join('')}`:'<p class="note">Aún no tienes preguntas propias. Añade apuntes y guarda tus primeras preguntas para ver tu avance.</p><button class="soft" data-onclick="go(7)">Ir a Estudiar</button>'}
  ${asArray(s.freeHistory).length?`<details class="reviewGroup" open><summary>Bloques de Focus libre <span>${s.freeHistory.length}</span></summary>${s.freeHistory.slice(0,10).map(block=>`<p>${stamp(block.date)} · ${block.elapsed<60000?'Menos de 1 minuto':Math.floor(block.elapsed/60000)+' min'} registrados</p>`).join('')}</details>`:''}
+ ${calibration()}
  <h2>Mi bitácora</h2>${sessions.length?reflections(sessions):'<p>Al cerrar una sesión, puedes guardar qué entendiste y qué harás después.</p>'}
  ${examples.length?`<details class="reviewGroup"><summary>Prácticas con ejemplos <span>${examples.length}</span></summary>${reflections(examples)}</details>`:''}
  <details class="reviewGroup"><summary>Dudas para tutoría</summary>${tutor()}</details>
@@ -6468,6 +6505,7 @@ window.addEventListener('pagehide',()=>{
 })
 window.addEventListener('pageshow',event=>{if(event.persisted&&writerMode==='blocked')location.reload()})
 startProtectedStudy()
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))
 
 
 

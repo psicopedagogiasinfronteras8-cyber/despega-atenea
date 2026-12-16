@@ -216,3 +216,13 @@ body { background: #f5f5fb; }
 
 .dial { background: #fff; }
 .dial > div { position: relative; background: #fff; border-radius: 12px; padding-inline: 4px; }
+
+/* Fusion: informe de confianza (Avance) e importacion de paquetes */
+.calib{grid-template-columns:repeat(3,1fr);margin:12px 0 4px}
+.calib .soft{text-align:center;cursor:default}
+.calib strong{display:block;font-size:14px;color:#191b40}
+.calib b{display:block;font-size:18px;margin-top:4px;color:#5440df}
+.calib small{display:block;font-size:12.5px;color:#565b76;margin-top:2px}
+#importMsg{margin-top:10px}
+#importMsg[hidden]{display:none}
+@media(max-width:700px){.calib{grid-template-columns:1fr}}

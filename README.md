@@ -13,7 +13,13 @@ El enfoque usa recuperación activa y práctica distribuida. La demo registra ac
 
 ## Qué se publica
 
-La carpeta `docs/` contiene `index.html`, `styles.css`, `app.js` y `lectores.js`. El último archivo se descarga al usar PDF u OCR. Conserva las rutas relativas y el archivo `.nojekyll` para GitHub Pages. El tutor opcional con Ollama y la entrega autónoma de un solo HTML se distribuyen por separado en el proyecto Despega.
+La carpeta `docs/` contiene `index.html`, `styles.css`, `app.js`, `lectores.js`, `lectores-ocr.js` y los archivos de la aplicación sin conexión: `sw.js`, `manifest.webmanifest` e `icon.svg`. Los lectores se descargan al usar PDF u OCR. Conserva las rutas relativas y el archivo `.nojekyll` para GitHub Pages. El tutor opcional con Ollama y la entrega autónoma de un solo HTML se distribuyen por separado en el proyecto Despega.
+
+## Datos, respaldo y sin conexión
+
+- **Importar paquete.** En *Privacidad y datos*, «Importar paquete» restaura un `.json` exportado desde Despega y reemplaza los datos del navegador (con confirmación previa).
+- **Calibración de confianza.** Cada respuesta guarda la marca Baja / Media / Alta antes de comparar; en *Mi avance*, el bloque «Tu confianza» muestra cuánto acertaste según cada marca. Los registros se limitan a 300 y se validan al cargar.
+- **Sin conexión (PWA).** `sw.js` guarda el sitio en el navegador al servirlo por HTTPS. Si cambias `app.js`, `styles.css`, `index.html` o los lectores, sube la versión de `CACHE` en `docs/sw.js` (por ejemplo `despega-v1` → `despega-v2`) para que los visitantes descarguen la versión nueva.
 
 El directorio de la demo tiene 63 registros, incluidos 9 públicos, 47 privados y 7 de educación para el trabajo y el desarrollo humano. Los resultados provienen del catálogo incorporado y orientan a canales publicados. La vigencia de cada servicio se debe confirmar con la institución.
 
@@ -42,3 +48,5 @@ Prueba en teléfonos reales con datos móviles, recarga y reapertura en el mismo
 
 
 **Comprobado en local:** Chrome con un ancho de 390 px y la ruta /rumbo-atenea/. Las cinco vistas se abrieron sin errores de JavaScript. El buscador encontró la Universidad Distrital y mostró el aviso de acceso por confirmar para Cafam. La importación de un PDF ficticio cargó lectores.js bajo demanda. La carga inicial suma 0,52 MB en archivos originales y aproximadamente 0,15 MB al comprimirlos con gzip. Los lectores suman 10,53 MB originales y aproximadamente 4,95 MB con gzip. Son tamaños medidos en local, no tiempos de descarga en el sitio público.
+
+**Comprobado en la fusión (16-dic-2026):** axe-core (WCAG 2.2 AA + buenas prácticas) con 0 violaciones en 11 estados (inicio, Focus, Repaso, Avance con «Tu confianza», Estudiar, Privacidad; a 1366, 390, 320 px y zoom al 200 %), sin desborde horizontal y sin errores de consola. Ida y vuelta de importación probada (archivo → estado → `localStorage` → mensaje), registro de confianza en `rate()` y bloque de calibración en Avance. Service worker verificado con recarga sin servidor (caparazón y lectores desde la caché). **Limitaciones:** no se probaron lectores de pantalla reales, Safari, Firefox ni Android. **No hay evidencia de impacto en permanencia ni en aprendizaje**: son mejoras de funcionamiento, accesibilidad y usabilidad.

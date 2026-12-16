@@ -161,3 +161,10 @@ button.soft{border:1px solid #dcd5fa}
 .sourceDocument{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
 .readingGuide section>button{margin-top:6px}
 
+
+.orientation{max-width:850px;margin-inline:auto}
+.orientationBlock{margin-top:14px;padding:clamp(14px,3vw,22px);background:#fff;border:1px solid #ded9ef;border-radius:15px}
+.orientationBlock h2,.selfCheck h3{margin:0 0 8px}
+.selfCheck ul{margin:0;padding-inline-start:21px}
+.selfCheck{margin-block:14px}
+

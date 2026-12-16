@@ -189,3 +189,30 @@ body button { min-block-size: 44px; min-inline-size: 44px; }
 .academiaPanel summary { cursor: pointer; align-content: center; min-block-size: 44px; font-weight: 700; color: #43299d; }
 .academiaPractice { margin: 12px 0; padding: 12px; border-radius: 12px; background: #f4f1ff; }
 .academiaPractice p { margin: 0 0 8px; }
+
+/* Tamaño táctil del proyecto, incluidos campos y controles de navegación. */
+input:not([type="hidden"]), select, textarea { min-block-size: 44px; min-inline-size: 44px; }
+input:is([type="checkbox"],[type="radio"]) { min-block-size: 0; min-inline-size: 0; }
+label:has(input:is([type="checkbox"],[type="radio"])) { display: flex; align-items: center; min-block-size: 44px; gap: 8px; }
+:is(button, input, select, textarea, summary, a):focus-visible { outline: 3px solid #4d32b8; outline-offset: 3px; }
+
+/* Foco perceptible en paneles claros, oscuros y a alto contraste. */
+:is(a, button, input, select, textarea, summary, [tabindex="-1"]):focus-visible { outline: 3px solid #322078; outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+input::placeholder, textarea::placeholder { color: #515975; opacity: 1; }
+dialog :is(button, input, a, summary) { scroll-margin-block: 24px; }
+@media (max-width: 760px) { .dirHead { position: static; } :is(button, a, input, select, textarea, summary) { scroll-margin-bottom: 96px; } }
+@media (forced-colors: active) { :is(a, button, input, select, textarea, summary, [tabindex="-1"]):focus-visible { outline-color: Highlight; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+/* Fondos uniformes en áreas de lectura para mantener contraste predecible. */
+body { background: #f5f5fb; }
+.hero { background: #e5e0ff; }
+.box, .dirHead { background: #fff; }
+.panel { background: #f4f1ff; }
+.panel.rest { background: #e0f7ef; }
+.gameInvite, .gameCard, .bio, .neuro-card { background: #f1edff; }
+.neuro-card.estado-ajuste { background: #fff4df; }
+.network { background: #eaf8f3; }
+
+.dial { background: #fff; }
+.dial > div { position: relative; background: #fff; border-radius: 12px; padding-inline: 4px; }

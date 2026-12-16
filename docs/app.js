@@ -6328,4 +6328,4 @@ window.addEventListener('pagehide',()=>{
 })
 window.addEventListener('pageshow',event=>{if(event.persisted&&writerMode==='blocked')location.reload()})
 if(main&&document.querySelector('nav')&&document.querySelector('footer')&&['warn','privacy','privacyBar','directory'].every(el))startProtectedStudy()
-if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{const previo=!!navigator.serviceWorker.controller;if(previo)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__despegaRecarga){window.__despegaRecarga=1;location.reload()}});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})})

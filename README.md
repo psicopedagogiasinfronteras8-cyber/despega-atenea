@@ -21,7 +21,7 @@ En la raíz están las herramientas de estilo y compilación: `tema-despega.json
 
 - **Importar paquete.** En *Privacidad y datos*, «Importar paquete» restaura un `.json` exportado desde Despega y reemplaza los datos del navegador (con confirmación previa).
 - **Calibración de confianza.** Cada respuesta guarda la marca Baja / Media / Alta antes de comparar; en *Mi avance*, el bloque «Tu confianza» muestra cuánto acertaste según cada marca. Los registros se limitan a 300 y se validan al cargar.
-- **Sin conexión (PWA).** `sw.js` guarda el sitio en el navegador al servirlo por HTTPS. Si cambias `app.js`, `styles.css`, `index.html` o los lectores, sube la versión de `CACHE` en `docs/sw.js` (por ejemplo `despega-v1` → `despega-v2`) para que los visitantes descarguen la versión nueva.
+- **Sin conexión (PWA).** `sw.js` guarda el sitio en el navegador al servirlo por HTTPS. Si cambias `app.js`, `styles.css`, `index.html` o los lectores, sube la versión de `CACHE` en `docs/sw.js` (hoy `despega-v3`) para que los visitantes descarguen la versión nueva. El precargado ignora la caché HTTP (`fetch` con `cache: 'reload'`), el navegador comprueba `sw.js` sin caché (`updateViaCache: 'none'`) y al activarse una versión nueva el service worker recarga las pestañas abiertas; si aun así se ve una versión anterior, recarga una vez (Ctrl+Shift+R) o cierra las pestañas del sitio.
 
 El directorio de la demo tiene 63 registros, incluidos 9 públicos, 47 privados y 7 de educación para el trabajo y el desarrollo humano. Los resultados provienen del catálogo incorporado y orientan a canales publicados. La vigencia de cada servicio se debe confirmar con la institución.
 

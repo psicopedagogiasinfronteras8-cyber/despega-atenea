@@ -5377,21 +5377,26 @@ const lists=Object.values(BANCO_EJERCICIOS)
 ;[['Si un precio de $80.000 baja 25 %, ¿cuánto cuesta ahora?','El descuento es una cuarta parte.','Cuesta $60.000. Resta $20.000 al precio inicial.'],['¿Cómo compruebas si dos razones son equivalentes?','Prueba con 2/3 y 4/6.','Compara sus productos cruzados. Por ejemplo, 2 × 6 = 3 × 4.'],['¿Cómo distingues la tesis de un ejemplo?','Piensa en qué se defiende y con qué se apoya.','La tesis es la postura central. Un ejemplo la ilustra o la apoya.'],['¿Cómo verificas si entendiste un párrafo?','Cierra el texto e intenta reconstruirlo.','Explícalo con tus palabras y contrasta las ideas con el original.']].forEach(([pregunta,pista,explicacion],i)=>lists[i>>1].push({id:'base'+i,pregunta,pista,explicacion}))
 const names=['Razonamiento cuantitativo','Lectura crítica'],goals=['Resolver tres problemas y explicar mis cálculos','Identificar las ideas clave en tres textos'],all=lists.flat(),key='despega.atenea.1',scheduler=FSRS.fsrs(),el=id=>document.getElementById(id),main=document.querySelector('main'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;').replaceAll('`','&#96;'),stamp=x=>new Date(x).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),fresh=()=>({cards:{},history:[],notes:[],retry:[],routes:[]}),aiLocal=location.hostname==='127.0.0.1'&&location.port==='4217',sharedKey='despega.shared'
 let s=fresh(),view=0,draft,audio,options,shared=false,storageWarn='',firstRender=true
-try{shared=localStorage.getItem(sharedKey)==='1'}catch{}
+let expectedData=null,expectedMode=null,storageConflict=false
+try{expectedData=localStorage.getItem(key);expectedMode=localStorage.getItem(sharedKey);shared=expectedMode==='1'}catch{}
 function plainObject(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}
 function asArray(v){return Array.isArray(v)?v:[]}
+function minutes(v,fallback){const n=Number(v);return Number.isInteger(n)&&n>=0&&n<=180?n:fallback}
+function milliseconds(v,fallback){const n=Number(v);return Number.isSafeInteger(n)&&n>=0?n:fallback}
 function readState(){
  let raw=null
  try{raw=sessionStorage.getItem(key)}catch{}
- if(!raw&&!shared)try{raw=localStorage.getItem(key)}catch{}
+ if(!raw&&!shared)raw=expectedData
  if(!raw)return fresh()
  let v
- try{v=JSON.parse(raw)}catch{storageWarn='No pudimos leer tus datos guardados. Empezamos de nuevo; puedes borrarlos desde Privacidad.';return fresh()}
- if(!v||typeof v!=='object'||Array.isArray(v)){storageWarn='El formato de tus datos guardados no era válido. Empezamos de nuevo; puedes borrarlos desde Privacidad.';return fresh()}
+ try{v=JSON.parse(raw)}catch{storageWarn='No pudimos leer tus datos. El original se conserva. Usa Privacidad si quieres borrarlo y empezar de nuevo.';return fresh()}
+ if(!v||typeof v!=='object'||Array.isArray(v)){storageWarn='El formato de tus datos no es válido. El original se conserva. Usa Privacidad si quieres borrarlo.';return fresh()}
  v.cards=plainObject(v.cards);v.attempts=plainObject(v.attempts);v.hard=plainObject(v.hard);v.wins=plainObject(v.wins);v.tips=plainObject(v.tips);v.seen=plainObject(v.seen);v.refs=plainObject(v.refs)
  for(let id of Object.keys(v.cards)){let c=v.cards[id];if(!c||typeof c!=='object'||!c.due||Number.isNaN(+new Date(c.due))||!['stability','difficulty','scheduled_days','reps','lapses','state'].every(k=>Number.isFinite(c[k]))||(c.last_review&&!Number.isFinite(+new Date(c.last_review))))delete v.cards[id]}
+ if(typeof v.follow?.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.follow.day))delete v.follow
+ v.volume=typeof v.volume==='number'&&Number.isFinite(v.volume)?Math.min(.6,Math.max(0,v.volume)):.22
  v.freeHistory=asArray(v.freeHistory).filter(item=>Number.isFinite(item?.date)&&Number.isFinite(item?.elapsed)&&item.elapsed>0).slice(0,100)
- v.history=asArray(v.history).filter(h=>h&&typeof h==='object'&&!Array.isArray(h))
+ v.history=asArray(v.history).filter(h=>h&&typeof h==='object'&&!Array.isArray(h)).map(h=>({...h,results:asArray(h.results)}))
  v.notes=asArray(v.notes).filter(x=>typeof x==='string');v.materials=asArray(v.materials).filter(x=>typeof x?.name==='string'&&typeof x.text==='string').slice(0,20)
  v.retry=asArray(v.retry).filter(x=>typeof x==='string')
  v.routes=asArray(v.routes).filter(r=>r&&typeof r==='object'&&typeof r.name==='string'&&Array.isArray(r.rows)).map(r=>({...r,rows:r.rows.filter(x=>x&&typeof x==='object'&&typeof x.pregunta==='string').map(x=>({...x,pista:typeof x.pista==='string'?x.pista:'',explicacion:typeof x.explicacion==='string'?x.explicacion:''}))}))
@@ -5400,12 +5405,17 @@ function readState(){
   v.active.index=Math.max(0,Math.min(Math.trunc(+v.active.index),v.active.ids.length))
   v.active.i=Number.isFinite(+v.active.i)?+v.active.i:0
   v.active.goal=typeof v.active.goal==='string'?v.active.goal:goals[v.active.i]||''
-  v.active.min=Number.isFinite(+v.active.min)?+v.active.min:0
+  v.active.min=minutes(v.active.min,0)
+  v.active.left=milliseconds(v.active.left,0)
+  v.active.end=milliseconds(v.active.end,0)
+  v.active.text=typeof v.active.text==='string'?v.active.text:''
+  v.active.next=typeof v.active.next==='string'?v.active.next:''
   v.active.results=asArray(v.active.results).filter(x=>x&&typeof x==='object')
  }else delete v.active
  if(v.block&&typeof v.block==='object'&&!Array.isArray(v.block)){
-  v.block.min=Number.isFinite(+v.block.min)?+v.block.min:25
-  v.block.left=Number.isFinite(+v.block.left)?+v.block.left:v.block.min*60000
+  v.block.min=minutes(v.block.min,25)||25
+  v.block.left=milliseconds(v.block.left,v.block.min*60000)
+  v.block.end=milliseconds(v.block.end,0)
   v.block.ids=Array.isArray(v.block.ids)?v.block.ids:[]
   v.block.index=Number.isFinite(+v.block.index)?+v.block.index:0
   v.block.free=!!v.block.free
@@ -5414,22 +5424,63 @@ function readState(){
 }
 s=readState()
 if(storageWarn)el('warn').textContent=storageWarn
-let storageMode='persistent'
-function save(){try{if(shared){sessionStorage.setItem(key,JSON.stringify(s));try{localStorage.removeItem(key)}catch{}}else {localStorage.setItem(key,JSON.stringify(s));try{sessionStorage.removeItem(key)}catch{}}storageMode=shared?'session':'persistent';if(!storageWarn)el('warn').textContent='';return true}catch{try{sessionStorage.setItem(key,JSON.stringify(s));storageMode='session';el('warn').textContent='No se pudo guardar en este equipo. El avance dura mientras esta pestaña esté abierta.';return true}catch{storageMode='memory';el('warn').textContent='Almacenamiento bloqueado. El avance solo dura mientras esta página esté abierta.';return false}}}
-function dataKeys(){let out=[];try{for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.startsWith('despega.'))out.push(k)}}catch{}return out}
+let storageMode=storageWarn?'memory':shared?'session':'persistent'
+function flagStorageConflict(){
+ storageConflict=true;storageMode='memory'
+ el('warn').textContent='Otra pestaña cambió tus datos o la privacidad. Recarga antes de continuar. Los cambios de esta pestaña quedan solo en memoria.'
+}
+function canWrite(){
+ if(storageConflict||storageWarn)return false
+ try{
+  if(localStorage.getItem(key)!==expectedData||localStorage.getItem(sharedKey)!==expectedMode){
+   flagStorageConflict();return false
+  }
+ }catch{}
+ return true
+}
+window.addEventListener('storage',event=>{
+ if((event.key===key||event.key===sharedKey||event.key===null)&&event.storageArea===localStorage)flagStorageConflict()
+})
+function save(){
+ if(!canWrite())return false
+ try{
+  const data=JSON.stringify(s)
+  if(shared){sessionStorage.setItem(key,data);storageMode='session'}
+  else{
+   if(data!==expectedData){localStorage.setItem(key,data);expectedData=data}
+   storageMode='persistent'
+   try{sessionStorage.removeItem(key)}catch{}
+  }
+  el('warn').textContent='';return true
+ }catch{
+  try{
+   sessionStorage.setItem(key,JSON.stringify(s));storageMode='session'
+   el('warn').textContent='No se pudo guardar en este equipo. El avance dura mientras esta pestaña esté abierta.'
+   return true
+  }catch{
+   storageMode='memory'
+   el('warn').textContent='Almacenamiento bloqueado. El avance solo dura mientras esta página esté abierta.'
+   return false
+  }
+ }
+}
 function wipeAllData(silent=false){
- if(!silent&&!confirm('¿Borrar todos tus datos de Despega en este navegador? Incluye materias, apuntes, respuestas, dudas, notas, sesiones, repasos y preferencias. También las claves de otras páginas del proyecto guardadas en este navegador. Esta acción no se puede deshacer.'))return false
- try{for(let k of dataKeys())localStorage.removeItem(k);for(let i=sessionStorage.length-1;i>=0;i--){let k=sessionStorage.key(i);if(k&&k.startsWith('despega.'))sessionStorage.removeItem(k)}}catch{}
- studyDraft=null;exampleDraft=false;draftQuestion='';reading=null;if(el('raw'))el('raw').value='';s=fresh();shared=false;storageWarn='';try{el('privacy')?.close()}catch{}
+ if(!silent&&!confirm('¿Borrar todos tus datos de Despega en este navegador? Incluye materias, apuntes, respuestas, dudas, notas, sesiones, repasos y preferencias. Esta acción no se puede deshacer.'))return false
+ clearOwnStorage()
+ studyDraft=null;exampleDraft=false;draftQuestion='';reading=null;if(el('raw'))el('raw').value='';s=fresh();shared=false;storageWarn='';storageConflict=false;try{el('privacy')?.close()}catch{}
  migrate();hydrate();go(0)
- try{localStorage.removeItem(key);sessionStorage.removeItem(key);localStorage.removeItem(sharedKey)}catch{}
+ clearOwnStorage()
  if(el('warn'))el('warn').textContent='Se reinició la demo. Si el navegador bloqueó el almacenamiento, verifica el borrado en su configuración.'
  updatePrivacyBar()
  return true
 }
+function clearOwnStorage(){
+ try{localStorage.removeItem(key);expectedData=null;localStorage.removeItem(sharedKey);expectedMode=null}catch{}
+ try{sessionStorage.removeItem(key)}catch{}
+}
 function resetDemo(){return wipeAllData()}
 const due=q=>s.cards[q.id]?+new Date(s.cards[q.id].due):q.scheduled||0,isRetry=q=>!!s.retry?.includes(q.id),isDue=q=>!!s.cards[q.id]&&due(q)<=Date.now(),isNew=q=>!s.cards[q.id]&&(!q.scheduled||q.scheduled<=Date.now()),ready=()=>all.filter(q=>isRetry(q)||isDue(q)||isNew(q)).sort((a,b)=>(isRetry(a)?0:isDue(a)?1:2)-(isRetry(b)?0:isDue(b)?1:2)||due(a)-due(b)),readyDue=()=>ready().filter(q=>isRetry(q)||isDue(q)),readyNew=()=>ready().filter(q=>isNew(q)&&!isRetry(q)),amount=i=>lists[i].filter(q=>s.cards[q.id]).length,bar=(v,max,label)=>`<div class="line" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${max||0}" aria-valuenow="${Math.min(v,max||0)}" aria-valuetext="${v} de ${max}"><div aria-hidden="true" style="width:${max?v*100/max:0}%"></div></div>`
-function go(n){selectTips(n);view=n; if(el('raw'))rememberDesk();if(n!==1)stopSound();save()
+function go(n){selectTips(n);view=n; if(el('raw'))rememberDesk();if(n!==1)stopSound();if(!firstRender)save()
 document.querySelector('nav').innerHTML=['<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-house" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> </svg>  Inicio','<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-timer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /> </svg>  Focus','<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-layers" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /> </svg>  Repaso','<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-chart-no-axes-column" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 21v-6" /> <path d="M12 21V3" /> <path d="M19 21V9" /> </svg>  Avance','<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg>  Estudiar'].map((t,i)=>({t,i})).sort((a,b)=>[0,2,3,4,1][a.i]-[0,2,3,4,1][b.i]).map(({t,i})=>`<button onclick="go(${i===4?7:i})" ${(i===4?7:i)===(n===8?(game?.back===2?2:0):n===10?7:n)?'class="on" aria-current="page"':''}>${t}</button>`).join('')
 main.innerHTML=[dashboard,focusPage,review,progress,setup,finish,breathing,creator,gamePage,assistance,readingPage,orientation][n]();if(n===7)bindDesk();tick();markExternalLinks();focusHeading();scrollTo(0,0)}
 function focusHeading(){if(firstRender){firstRender=false;return}let seen=h=>!h.closest('[hidden]')&&h.getClientRects().length>0&&getComputedStyle(h).visibility!=='hidden',h=[...main.querySelectorAll('h1')].find(seen)||[...main.querySelectorAll('h2')].find(seen);if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true})}catch{h.focus()}}else try{main.focus({preventScroll:true})}catch{main.focus()}}
@@ -5446,8 +5497,8 @@ function paintPrivacy(){
  <div class="note"><strong>En esta copia:</strong> ${cards} ${cards===1?'reto valorado':'retos valorados'} · ${sessions} ${sessions===1?'sesión cerrada':'sesiones cerradas'} · ${notes} ${notes===1?'idea':'ideas'} · ${routes} ${routes===1?'materia':'materias'}. <button class="soft" onclick="exportData()">Descargar copia</button></div>
  <details open><summary>Qué se guarda y para qué</summary><ul><li>Materias, preguntas, explicaciones y apuntes que eliges guardar.</li><li>Respuestas, intentos, confianza, dudas y notas.</li><li>Valoraciones y fechas de repaso calculadas con FSRS.</li><li>Seguimiento de una fecha y un estado general.</li><li>Preferencias de esta demo, como el aviso leído.</li></ul><p>La finalidad es mostrarte tu avance y programar repasos. Esta copia no usa los datos para publicidad ni los envía a un servidor de Despega.</p><p>El borrador se pierde al recargar. Puedes conservarlo con «Guardar apuntes».</p></details>
  <details><summary>Dónde se guarda y cuánto dura</summary><p>En <code>localStorage</code>, bajo la clave <code>${esc(key)}</code>, hasta que borres los datos del navegador o uses el botón de borrado. No hay cifrado: el almacenamiento local no protege el contenido de otra persona con acceso al mismo perfil.</p><p>${shared?'<strong>Modo equipo compartido activo:</strong> los datos se guardan en <code>sessionStorage</code> y se borran al cerrar la pestaña; si el navegador restaura la sesión, podrían conservarse. Si dejas la pestaña abierta, la siguiente persona podría verlos.':'Si usas un equipo compartido, activa el modo equipo compartido o borra los datos al terminar.'}</p></details>
- <details><summary>Tutor de estudio e IA</summary><p>La búsqueda en tus notas ocurre en esta página. ${aiLocal?'Esta copia está abierta en el servidor local: el botón de IA envía tu pregunta y hasta tres fragmentos a Ollama en tu equipo. No se envían a Despega.':'El botón de IA local solo funciona si abres esta copia desde <code>127.0.0.1:4217</code> con Ollama activo. En esta copia publicada no se envía nada a un servidor de IA.'}</p><p>Si abres Google, Google Académico, PubMed u otro portal, ese sitio recibe la búsqueda o la página que visites según sus propias políticas.</p></details>
- <details><summary>Otras páginas del proyecto</summary><p>Si abres la matriz de cobertura en el mismo navegador, puede guardar datos bajo otra clave <code>despega.*</code>. El borrado total incluye todas las claves con ese prefijo. No incluye datos que hayas enviado a Google, PubMed u otros sitios.</p></details>
+ <details><summary>Tutor de estudio e IA</summary><p>La búsqueda en tus notas ocurre en esta página. ${aiLocal?'Esta copia está abierta en el servidor local: el botón de IA envía tu pregunta y hasta tres fragmentos a Ollama en tu equipo. No se envían a Despega.':'El botón de IA local solo funciona si abres esta copia desde <code>127.0.0.1:4217</code> con Ollama activo. En esta copia publicada no se envía nada a un servidor de IA.'}</p><p>Si abres Google, Google Académico, PubMed u otro portal, ese sitio recibe la búsqueda o la página que visites según sus propias políticas. Cuando abres la edición web desde GitHub Pages, el alojamiento registra tu dirección IP por seguridad.</p></details>
+ <details><summary>Otras páginas del proyecto</summary><p>Si abres la matriz de cobertura en el mismo navegador, puede guardar datos bajo otra clave <code>despega.*</code>. El borrado de Despega se limita a los datos y preferencias de esta aplicación. No incluye datos que hayas enviado a Google, PubMed u otros sitios.</p></details>
  <div class="note"><strong>Conteos de práctica opcionales</strong><p>Guarda solo totales de intentos, pistas y autoevaluación en este navegador. Puedes exportarlos por separado. Desactivar elimina esos totales.</p><button class="soft" aria-pressed="${s.practiceMetrics===true}" onclick="toggleMetrics()">${s.practiceMetrics===true?'Desactivar y borrar conteos':'Activar conteos'}</button> ${s.practiceMetrics===true?'<button class="soft" onclick="exportMetrics()">Exportar solo conteos</button>':''}</div><div class="privacyActions"><button class="soft" aria-pressed="${shared}" onclick="toggleShared()">${shared?'Desactivar modo equipo compartido':'Activar modo equipo compartido'}</button><button class="soft" onclick="exportData()">Descargar mis datos</button><button class="danger" onclick="wipeAllData()">Borrar todos mis datos</button></div>
  <p><small>Responsable de esta demo: el equipo del proyecto. En un piloto, la institución debe definir responsable, base legal, retención y canal de derechos (Ley 1581 de 2012, Colombia). Esta demo no sustituye ese aviso.</small></p>
  <button class="primary" onclick="el('privacy').close()">Cerrar</button>
@@ -5455,13 +5506,14 @@ function paintPrivacy(){
  markExternalLinks(d)
 }
 function toggleShared(){
+ if(!canWrite())return
  let next=!shared
  if(next&&!confirm('Activar el modo equipo compartido: tus datos actuales pasarán a esta pestaña y se borrarán al cerrarla (salvo que el navegador restaure la sesión). ¿Continuar?'))return
  try{
   const data=JSON.stringify(s)
-  if(next){sessionStorage.setItem(key,data);localStorage.setItem(sharedKey,'1');localStorage.removeItem(key)}
-  else{localStorage.setItem(key,data);localStorage.removeItem(sharedKey);sessionStorage.removeItem(key)}
-  shared=next
+  if(next){sessionStorage.setItem(key,data);localStorage.setItem(sharedKey,'1');expectedMode='1';localStorage.removeItem(key);expectedData=null}
+  else{localStorage.setItem(key,data);expectedData=data;localStorage.removeItem(sharedKey);expectedMode=null;sessionStorage.removeItem(key)}
+  shared=next;storageMode=next?'session':'persistent'
  }catch{el('warn').textContent='No se pudo completar el cambio de modo. Verifica el almacenamiento antes de cerrar la pestaña.'}
  updatePrivacyBar();paintPrivacy()
 }
@@ -5507,7 +5559,7 @@ function exitPath(){chosen=-1;go(backTo)}
 function dateLocal(offset=0){let d=new Date();d.setDate(d.getDate()+offset);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function followCard(){let f=s.follow;if(!f)return ''
 let dueNow=f.day<=dateLocal()
-return `<section id="followTop" class="follow"><div class="tag">Mi seguimiento · Guardado en este navegador</div><h2>${dueNow?'¿Pudiste avanzar?':'Revisar el '+f.day.split('-').reverse().join('/')}</h2><p>${f.wait?'Ya pediste orientación. Puedes revisar la respuesta o buscar otra vía.':'Puedes actualizar este paso cuando quieras.'}</p><div class="row wrap"><button class="light" onclick="resolvePath()">Ya lo resolví</button><button class="soft" onclick="s.follow.wait=true;s.follow.day=dateLocal(3);save();go(view)">Espero respuesta · Revisar en 3 días</button><button class="light" onclick="seek()">Buscar otro apoyo</button><button onclick="delete s.follow;save();go(view)">Quitar</button></div></section>`}
+return `<section id="followTop" class="follow"><div class="tag">Mi seguimiento · Guardado en este navegador</div><h2>${dueNow?'¿Pudiste avanzar?':'Revisar el '+esc(f.day.split('-').reverse().join('/'))}</h2><p>${f.wait?'Ya pediste orientación. Puedes revisar la respuesta o buscar otra vía.':'Puedes actualizar este paso cuando quieras.'}</p><div class="row wrap"><button class="light" onclick="resolvePath()">Ya lo resolví</button><button class="soft" onclick="s.follow.wait=true;s.follow.day=dateLocal(3);save();go(view)">Espero respuesta · Revisar en 3 días</button><button class="light" onclick="seek()">Buscar otro apoyo</button><button onclick="delete s.follow;save();go(view)">Quitar</button></div></section>`}
 function resolvePath(){delete s.follow;save();go(view);main.insertAdjacentHTML('afterbegin','<div class="note green" role="status">Cerraste el seguimiento. Ya puedes continuar con tu estudio.</div>')}
 function saveStep(){let date=el('stepDate');date.min=dateLocal();if(!date.reportValidity())return;s.follow={day:date.value,wait:false};save();chosen=-1;go(0);el('followTop')?.scrollIntoView()}
 function assistance(){let item=paths[chosen]
@@ -5531,7 +5583,7 @@ function orientation(){
  <div class="row wrap"><button class="soft" type="button" onclick="directory()">Buscar mi institución</button><button class="soft" type="button" onclick="seek()">Preparar una consulta</button></div></div></section>`
 }
 function dashboard(){
-let a=s.active,h=s.history[0],b=s.block,hasFree=b&&remaining(b)>0&&(b.end||b.rest||b.left<b.min*60000),dueN=readyDue().filter(q=>!isExampleMatter(routeOf(q))).length
+let a=s.active,h=s.history[0],b=s.block,hasFree=b&&remaining(b)>0&&(b.end||(!h?.next&&(b.rest||b.left<b.min*60000))),dueN=readyDue().filter(q=>!isExampleMatter(routeOf(q))).length
 const nextPlan=Boolean(h?.next&&lists[h.i])
 let title=a?'Continúa donde quedaste':hasFree?'Tu bloque de enfoque':nextPlan?'Tu próximo paso':'¿Qué vas a estudiar hoy?'
 let body=a?(a.rev&&names[a.i]?names[a.i]+' · ':'')+esc(a.goal)+' · '+a.index+' de '+a.ids.length+' preguntas valoradas':hasFree?'Te quedan '+Math.ceil(remaining(b)/60000)+' min de '+(b.rest?'descanso':'enfoque')+'.':nextPlan?esc(h.next):'Organiza una sesión, practica con tus apuntes y vuelve cuando toque repasar.'
@@ -5655,7 +5707,7 @@ cierre:[
 ['Recuerda sin mirar','Cierra los apuntes y escribe una idea que ahora puedas explicar. Después comprueba si te faltó algo.',0],
 ['Una pausa breve','Una pausa corta puede aliviar el cansancio. Si lo necesitas, descansa antes del siguiente bloque.',5],
 ['Tu próximo paso','Deja una acción concreta para la próxima sesión. Por ejemplo, «Explicar por qué dos descuentos no se suman».']]}
-function advanceTip(k,token){s.tips??={};const prev=s.tips[k];if(prev?.token!==token)s.tips[k]={token,i:((prev?.i??-1)+1)%banco[k].length}}
+function advanceTip(k,token){s.tips??={};const prev=s.tips[k];if(prev?.token!==token)s.tips[k]={token,i:((Number.isSafeInteger(prev?.i)?Math.max(-1,prev.i):-1)+1)%banco[k].length}}
 function selectTips(n){
 let a=s.active,day=new Date().toDateString()
 if(n===0)advanceTip('retomar',day)
@@ -5666,7 +5718,7 @@ if(n===1){advanceTip('focus',a.tipId);if(a.index<a.ids.length&&!a.feedback)advan
 if(a.feedback)advanceTip('dificultad',a.tipId+'-'+a.index)
 if(n===5||a.index===a.ids.length)advanceTip('cierre',a.tipId)
 }
-function pill(k,extra=''){const [title,msg,ref]=banco[k][s.tips?.[k]?.i??0],source=fuentes[ref]
+function pill(k,extra=''){const [title,msg,ref]=banco[k][s.tips?.[k]?.i]||banco[k][0],source=fuentes[ref]
 return `<aside class="neuro-card neuro-fade-in ${k==='dificultad'?'estado-ajuste':''}" data-tip="${k}"><div class="neuro-header"><span class="neuro-tag">${title}</span></div><p class="neuro-body">${esc(extra)}${msg}</p>${source?`<details><summary>Ver estudio</summary><a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/${source[1]}/">${source[0]} · PubMed ↗</a></details>`:''}</aside>`}
 function message(){let a=s.active;return a?.feedback?pill('dificultad',a.feedback):''}
 function duration(x){let m=Math.max(1,Math.round((new Date(x)-Date.now())/60000));return m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'}
@@ -5675,14 +5727,14 @@ function notes(){return (s.notes||[]).map((v,i)=>`<li>${esc(v)}<button aria-labe
 function refreshNotes(msg=''){save();el('notes').innerHTML=notes();let st=el('noteStatus');if(st)st.textContent=msg}
 function park(e){e.preventDefault();let input=el('idea'),v=input.value.trim();if(!v||v.split(/\s+/).length>5){input.setCustomValidity('Usa entre una y cinco palabras.');input.reportValidity();return}(s.notes??=[]).push(v);input.value=s.idea='';refreshNotes('Idea guardada.')}
 let mode=0,gain,breathEnd=0
-function stopSound(){audio?.close();audio=null;mode=0}
+function stopSound(){const previous=audio;audio=null;mode=0;if(previous&&previous.state!=='closed')previous.close().catch(()=>{})}
 
-function sound(n){stopSound();if(n)try{audio=new AudioContext();audio.resume();let b=audio.createBuffer(1,audio.sampleRate*8,audio.sampleRate),data=b.getChannelData(0),v=0,l=0,m=0,h=0
+function sound(n){stopSound();if(n)try{audio=new AudioContext();const currentAudio=audio;currentAudio.resume().catch(()=>{if(audio!==currentAudio)return;stopSound();const controls=el('sounds');if(controls)controls.innerHTML=sounds();el('warn').textContent='Este navegador no permitió iniciar el audio.'});let b=audio.createBuffer(1,audio.sampleRate*8,audio.sampleRate),data=b.getChannelData(0),v=0,l=0,m=0,h=0
 
 for(let i=0;i<data.length;i++){let w=Math.random()*2-1;l=.99765*l+w*.099046;m=.963*m+w*.2965164;h=.57*h+w*1.0526913;v=.985*v+.025*w;data[i]=(n===1?(l+m+h+w*.1848)*.065:v)*Math.min(1,i/600,(data.length-i-1)/600)}
 
 let src=audio.createBufferSource();src.buffer=b;src.loop=true;gain=audio.createGain();gain.gain.value=s.volume??.22;src.connect(gain);gain.connect(audio.destination);src.start();mode=n}catch{stopSound();alert('Este navegador no permitió iniciar el audio.')}el('sounds').innerHTML=sounds()}
-function sounds(){return `<div class="center">${['Silencio','Lluvia suave','Foco profundo'].map((v,i)=>`<button aria-pressed="${mode===i}" class="chip" onclick="sound(${i})">${v}</button>`).join('')}</div>${mode?`<div class="row"><small>${mode===1?'Ruido rosa':'Ruido marrón'}</small><input style="flex:1;min-width:50px" aria-label="Volumen" type="range" min="0" max="0.6" step=".01" value="${s.volume??.22}" oninput="gain.gain.value=s.volume=Number(this.value);save()"></div>`:''}`}
+function sounds(){return `<div class="center">${['Silencio','Lluvia suave','Foco profundo'].map((v,i)=>`<button aria-pressed="${mode===i}" class="chip" onclick="sound(${i})">${v}</button>`).join('')}</div>${mode?`<div class="row"><small>${mode===1?'Ruido rosa':'Ruido marrón'}</small><input style="flex:1;min-width:50px" aria-label="Volumen" type="range" min="0" max="0.6" step=".01" value="${esc(s.volume??.22)}" oninput="gain.gain.value=s.volume=Number(this.value);save()"></div>`:''}`}
 function panel(a){return `<aside class="panel" id="panel"><div class="tag">${a.free?'Focus · Bloque libre':(a.rev?'Repaso':'Focus')+' · Reto '+(a.index+1)+' de '+a.ids.length}</div><div class="dial"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="102" fill="none" stroke="#e2e3f5" stroke-width="10"/><circle id="arc" cx="110" cy="110" r="102" fill="none" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/></svg><div><small id="phase" role="status"></small><div class="digits" id="clock"></div><small id="legend"></small></div></div><div id="actions" class="center"></div>${clockSettings(a)}<details class="tools"><summary>Sonido, notas y consejos</summary><div class="mini"><div class="label">Ambiente sonoro</div><div id="sounds">${sounds()}</div></div>${parking()}<button class="jump" id="jump" onclick="el(s.active.rest?'relax':'task').scrollIntoView()">Ir al contenido <!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /> </svg> </button>${pill('focus')}</details></aside>`}
 function remaining(a){return Math.max(0,a.end?a.end-Date.now():a.left||0)}
 function tick(){if(view===6&&el('breath')){let ms=breathEnd-Date.now();if(ms<=0){start();return}el('breath').textContent=((15000-ms)%5000<2500?'Inhala':'Exhala')+' · '+Math.ceil(ms/1000)+' s';return}
@@ -5736,10 +5788,11 @@ const groupNames=['Todas','Públicas','Privadas','Técnica / ETDH']
 let sector=0,dirAll=false
 function support(context=false){return `<section class="network"><div class="tag">Canales de apoyo · cobertura por confirmar</div><h2>${context?'¿Te ayudaría otra explicación?':'Apoyo en tu institución'}</h2><p>${context?'Este reto te costó en un intento anterior. Busca una tutoría y lleva tu pregunta. Los enlaces son canales publicados; confirma el servicio con tu sede.':'Encuentra orientación académica o de bienestar en tu institución. Los enlaces son canales publicados; confirma el servicio, los cupos y los horarios con tu sede.'}</p><button class="light" onclick="directory()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg>  Buscar mi institución</button><button class="soft" onclick="seek(${context?2:-1})"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-compass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> </svg>  Necesito apoyo</button><small>Despega no envía tus intentos ni tus resultados. El directorio solo abre enlaces públicos; no confirma servicios.</small></section>`}
 const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
-const outbound=(u,label)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(label)} <!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a>`
+function secureExternalURL(value){try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:'#'}catch{return '#'}}
+const outbound=(u,label)=>`<a href="${esc(secureExternalURL(u))}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(label)} <!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a>`
 function directory(){let d=el('directory');sector=0;dirAll=false
 d.innerHTML=`<div class="dirHead"><div class="spread"><span class="tag">Despega · Bogotá y región</span><button class="icon soft" aria-label="Cerrar directorio" onclick="el('directory').close()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button></div><h2 id="dirTitle">Canales de apoyo institucional</h2><label for="dirQuery">Busca por nombre, sigla o área de estudio</label><div class="row"><input autofocus id="dirQuery" maxlength="100" type="text" inputmode="search" placeholder="Ej. Distrital, IBERO o Derecho" autocomplete="off" oninput="dirAll=false;filterDir()"><button class="soft" onclick="el('dirQuery').value='';sector=0;dirAll=false;filterDir();el('dirQuery').focus()">Limpiar</button></div><div class="row wrap" id="dirTabs">${groupNames.map((v,i)=>`<button class="chip" onclick="sector=${i};dirAll=false;filterDir()">${v} (${institutions.filter(r=>!i||r.g===i).length})</button>`).join('')}</div></div>
-<div class="dirBody"><details class="scope"><summary>Fuentes y alcance · 14 dic 2026</summary><p>La selección corresponde al listado de convenios actuales facilitado al proyecto el 14 de diciembre de 2026. Las fuentes públicas de cada ficha documentan antecedentes. Tener un enlace no confirma que el servicio esté abierto, tenga cupos o atienda a tu programa. Confirma servicios, requisitos y horarios con tu sede.</p><p><strong>Cómo leer el estado:</strong> «Enlace institucional» indica que existe una fuente pública; «Canal general» indica un portal o área que puede orientar; «Sin verificar» indica que la apertura o el servicio está pendiente de confirmación.</p><p>La búsqueda académica usa áreas de conocimiento registradas y algunos nombres de programas publicados. Técnica / ETDH agrupa registros adicionales de formación para el trabajo. Las instituciones con beneficiarios se agrupan por sector, aunque también ofrezcan formación técnica.</p>${outbound(refUrls[0],'Datos abiertos de Jóvenes a la E')}${outbound(refUrls[1],'Formación para el trabajo · primera convocatoria')}${outbound(refUrls[3],'Oferta de instituciones privadas · convocatoria 6')}${outbound(refUrls[4],'Oferta de instituciones públicas · convocatoria 6')}</details><p class="dirCount" role="status" id="dirCount"></p><div id="dirRows"></div><details id="dirHelp"><summary>¿No encuentras tu institución o servicio?</summary><p>En el portal de tu institución busca «monitorías», «tutorías» o «Bienestar». Pregunta en la coordinación del programa por la ruta de tu sede. Para verificar participación y oferta, consulta a Atenea.</p>${outbound('https://agenciaatenea.gov.co/convocatorias','Convocatorias de Atenea')}</details><small>La búsqueda funciona sin internet. Abrir un portal externo requiere conexión y no comparte tus respuestas.</small></div>`
+<div class="dirBody"><details class="scope"><summary>Fuentes y alcance · 14 dic 2026</summary><p>La selección corresponde al listado de convenios actuales facilitado al proyecto el 14 de diciembre de 2026. Las fuentes públicas de cada ficha documentan antecedentes. Tener un enlace no confirma que el servicio esté abierto, tenga cupos o atienda a tu programa. Confirma servicios, requisitos y horarios con tu sede.</p><p><strong>Cómo leer el estado:</strong> «Enlace institucional» indica que existe una fuente pública; «Canal general» indica un portal o área que puede orientar; «Sin verificar» indica que la apertura o el servicio está pendiente de confirmación.</p><p>La búsqueda por área usa registros históricos. Una coincidencia no confirma que la institución ofrezca ese programa o una monitoría para el tema. Técnica / ETDH agrupa registros adicionales de formación para el trabajo. Las instituciones con beneficiarios se agrupan por sector, aunque también ofrezcan formación técnica.</p>${outbound(refUrls[0],'Datos abiertos de Jóvenes a la E')}${outbound(refUrls[1],'Formación para el trabajo · primera convocatoria')}${outbound(refUrls[3],'Oferta de instituciones privadas · convocatoria 6')}${outbound(refUrls[4],'Oferta de instituciones públicas · convocatoria 6')}</details><p class="dirCount" role="status" id="dirCount"></p><div id="dirRows"></div><details id="dirHelp"><summary>¿No encuentras tu institución o servicio?</summary><p>En el portal de tu institución busca «monitorías», «tutorías» o «Bienestar». Pregunta en la coordinación del programa por la ruta de tu sede. Para verificar participación y oferta, consulta a Atenea.</p>${outbound('https://agenciaatenea.gov.co/convocatorias','Convocatorias de Atenea')}</details><small>La búsqueda funciona sin internet. Abrir un portal externo requiere conexión y no comparte tus respuestas.</small></div>`
 d.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();d.close()}};d.showModal();filterDir();d.scrollTop=0}
 function dirState(r){let note=r.note||'';if(r.links.some(([,url])=>/cafam\.com\.co/i.test(url)))return ['Acceso por confirmar','warn'];if(/Apertura pendiente/i.test(note))return ['Sin verificar','warn'];if(/Canal general|Busca Bienestar/i.test(note))return ['Canal general','general'];return ['Enlace institucional','ok']}
 function filterDir(){let query=norm(el('dirQuery').value),terms=query.split(' ').filter(Boolean)
@@ -5748,7 +5801,7 @@ Array.from(el('dirTabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',
 el('dirCount').textContent=rs.length?rs.length+' de '+institutions.length+' registros · canales por confirmar · dic 2026':'Sin coincidencias. Prueba otra sigla o elimina el filtro.'
 el('dirHelp').open=!rs.length
 let shown=dirAll?rs:rs.slice(0,12)
-el('dirRows').innerHTML=shown.map(({r,score})=>{let [state,cls]=dirState(r);return `<article class="dirRow"><div class="spread"><span class="tag">${esc(r.s)}</span><span class="status ${cls}">${state}</span></div><small>${groupNames[r.g]}</small><h3>${esc(r.n)}</h3>${score===2?`<small>Coincidencia · ${esc(r.a.filter(a=>terms.some(t=>norm(a).includes(t))).slice(0,2).join(' · '))}</small>`:''}<div class="links">${r.links.map(([label,u])=>outbound(u,label)).join('')}</div>${state==='Acceso por confirmar'?'<small>El sitio puede pedir una verificación. Si no abre, busca Formación técnica desde el portal de Cafam.</small>':r.note?`<small>${esc(r.note)}</small>`:''}<details><summary>Ver antecedentes y áreas</summary><p>${r.src===0?'Beneficiarios registrados · 30 sep 2026':'Oferta de formación para el trabajo · 2025'}</p>${outbound(refUrls[r.src],'Consultar fuente histórica')}<p>${r.a.length?esc(r.a.join(' · ')):'Sin área publicada en el corte consultado.'}</p></details></article>`}).join('')+(rs.length>12?`<button class="soft dirMore" onclick="dirAll=${!dirAll};filterDir()">${dirAll?'Ver menos':`Ver las ${rs.length} instituciones`}</button>`:'')
+el('dirRows').innerHTML=shown.map(({r,score})=>{let [state,cls]=dirState(r);return `<article class="dirRow"><div class="spread"><span class="tag">${esc(r.s)}</span><span class="status ${cls}">${state}</span></div><small>${groupNames[r.g]}</small><h3>${esc(r.n)}</h3>${score===2?`<small>Área del registro histórico · ${esc(r.a.filter(a=>terms.some(t=>norm(a).includes(t))).slice(0,2).join(' · '))}</small>`:''}<div class="links">${r.links.map(([label,u])=>outbound(u,label)).join('')}</div>${state==='Acceso por confirmar'?'<small>El sitio puede pedir una verificación. Si no abre, busca Formación técnica desde el portal de Cafam.</small>':r.note?`<small>${esc(r.note)}</small>`:''}<details><summary>Ver antecedentes y áreas</summary><p>${r.src===0?'Beneficiarios registrados · 30 sep 2026':'Oferta de formación para el trabajo · 2025'}</p>${outbound(refUrls[r.src],'Consultar fuente histórica')}<p>${r.a.length?esc(r.a.join(' · ')):'Sin área publicada en el corte consultado.'}</p></details></article>`}).join('')+(rs.length>12?`<button class="soft dirMore" onclick="dirAll=${!dirAll};filterDir()">${dirAll?'Ver menos':`Ver las ${rs.length} instituciones`}</button>`:'')
 markExternalLinks(el('dirRows'));el('directory').scrollTop=0}
 function picks(i){return [goals[i],i?'Explicar una idea con mis palabras':'Resolver un problema paso a paso','Practicar sin consultar apuntes']}
 function skill(q){if(q.id.startsWith("bio-"))return "Microbiología · Clasificación";if(q.subject)return q.subject+" · "+modes[q.mode];return ['rc-1','rc-3','base0'].includes(q.id)?'Calcular cambios':['rc-2','base1'].includes(q.id)?'Relacionar cantidades':['la-1','base2'].includes(q.id)?'Identificar argumentos':'Interpretar un texto'}
@@ -5756,8 +5809,14 @@ function grouped(qs){return [...new Set(qs.map(skill))].map(k=>`<h2 style="margi
 function reviewCard(q){const c=s.cards[q.id];return c?{...c,due:new Date(c.due),last_review:c.last_review?new Date(c.last_review):undefined}:FSRS.createEmptyCard()}
 function focusPage(){let a=s.active;if(!a)return freeFocus()
 if(a.index>=a.ids.length)return finish()
-let q=all.find(x=>x.id===a.ids[a.index]),c=q?reviewCard(q):null,now=new Date()
-if(!q)return finish()
+ const validIds=new Set(all.map(row=>row.id))
+ const current=a.ids[a.index]
+ if(!validIds.has(current)){
+  a.ids=a.ids.slice(0,a.index).concat(a.ids.slice(a.index).filter(id=>validIds.has(id)))
+  save()
+  if(a.index>=a.ids.length)return finish()
+ }
+ let q=all.find(x=>x.id===a.ids[a.index]),c=reviewCard(q),now=new Date()
 
 options=[1,2,3,4].map(r=>scheduler.next({...c,due:new Date(c.due),last_review:c.last_review?new Date(c.last_review):undefined},now,r).card)
 return `<div class="studio practice">${panel(a)}<section class="box" id="relax" ${a.rest?'':'hidden'}><h1>Un momento para ti</h1><p>Descansa la vista. Tu respuesta está guardada y puedes volver cuando quieras.</p></section><section id="task" class="box" ${a.rest?'hidden':''}>${a.show?'':message()}<p class="tag">Paso 2 de 3 · Responde de memoria</p><div class="spread"><span class="tag">${names[routeOf(q)]}</span><small>Pregunta ${a.index+1} de ${a.ids.length}</small></div>${bar(a.index+1,a.ids.length,'Avance de la sesión')}<h1 class="question">${q.pregunta}</h1>${q.subject?`<p>${hints[q.mode]}</p>`:""}
@@ -5851,7 +5910,11 @@ function pauseFree(){if(s.block?.end){s.block.left=remaining(s.block);s.block.en
 function helpOnce(n){if(n===1)return;let k=n===1&&s.active?'practice':n,txt={practice:'Escribe tu intento antes de comparar. Usa la pista si te atascas.',7:'Revisa cada reto antes de guardarlo. Puedes editar las preguntas y las soluciones.',2:'Las fechas se ajustan con cada valoración. Los retos disponibles aparecen primero.',3:'Aquí podrás retomar las dificultades y consultar tus reflexiones.'}[k];if(!txt||s.seen?.[k])return;let target=k==='practice'?el('task'):main.querySelector('.box');if(!target)return;target.insertAdjacentHTML('afterbegin',`<div class="note spread" style="font-size:14px;margin-top:0"><span>${txt}</span><button class="soft" onclick="s.seen??={};s.seen['${k}']=true;save();this.parentNode.remove()">Entendido</button></div>`)}
 
 const modes=['Conceptos y procesos','Lectura y argumentación','Resolución y método'],hints=['Relaciona el concepto con su función o causa.','Identifica la idea central y piensa en un ejemplo.','Elige una estrategia y justifica cada paso antes de calcular.']
-function hydrate(){migrate();lists.length=names.length=goals.length=2;lists.push(bio);names.push('Microbiología');goals.push('Distinguir bacterias, levaduras y virus');for(let r of s.routes||[]){names.push(esc(r.name));goals.push('Practicar '+r.name);lists.push(r.rows.map(x=>({...x,mode:r.mode,subject:esc(r.name),pregunta:esc(x.pregunta),explicacion:esc(x.explicacion),fuente:esc(x.fuente),pista:esc(x.pista||hints[r.mode])})))}all.splice(0,all.length,...lists.flat());for(let q of all)if(!q.explicacion&&s.refs?.[q.id])q.explicacion=esc(s.refs[q.id])}
+function hydrate(){migrate();lists.length=names.length=goals.length=2;lists.push(bio);names.push('Microbiología');goals.push('Distinguir bacterias, levaduras y virus');for(const [routeIndex,r] of (s.routes||[]).entries()){
+ const mode=[0,1,2].includes(r.mode)?r.mode:0
+ names.push(esc(r.name));goals.push('Practicar '+r.name)
+ lists.push(r.rows.map((x,rowIndex)=>({...x,id:typeof x.id==='string'&&x.id?x.id:'legacy-'+routeIndex+'-'+rowIndex,mode,subject:esc(r.name),tema:esc(x.tema),pregunta:esc(x.pregunta),explicacion:esc(x.explicacion),fuente:esc(x.fuente),pista:esc(x.pista||hints[mode])})))
+}all.splice(0,all.length,...lists.flat());for(let q of all)if(!q.explicacion&&s.refs?.[q.id])q.explicacion=esc(s.refs[q.id])}
 const routeOf=q=>lists.findIndex(l=>l.includes(q))
 function available(q){return isRetry(q)||isDue(q)||isNew(q)}
 function shortPractice(){if(s.active)return go(1);prepare(lists.length-1);draft.limit=2;draft.ctx=2;draft.min=10;draft.goal='Practicar '+(draft.i===2?'Microbiología':s.routes[draft.i-3].name)+' en diez minutos';go(4)}
@@ -5974,7 +6037,7 @@ function saveReading(){
  if(index<0)entries.unshift(material);else entries[index]=material
  s.materials=entries
  if(!save()){s.materials=old;status.textContent='No se pudo guardar. Conserva una copia del texto.';return}
- status.textContent='Apuntes guardados en este dispositivo.'
+ status.textContent=storageMode==='persistent'?'Apuntes guardados en este navegador.':'Apuntes guardados solo en esta pestaña.'
 }
 function openReading(fromDraft=false){
  reading=fromDraft?currentMaterial():null

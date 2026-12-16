@@ -25,7 +25,7 @@ input::placeholder,textarea::placeholder{color:#5c6078;opacity:1}
 .privacyNotice p{margin:4px 0 0;font-size:14px;color:#3f4260}
 .privacyNotice strong{color:#191b40}
 .privacyNotice .row{margin:0;flex-wrap:nowrap}
-.privacyNotice button{min-height:38px;padding:8px 12px}
+.privacyNotice button{min-height:44px;padding:8px 12px}
 #privacy{width:min(760px,96vw);max-height:90dvh;padding:0;border:0;border-radius:22px;color:#181a40;background:#f6f7fd;overflow:auto;overscroll-behavior:contain}
 #privacy::backdrop{background:#191a4299}
 #privacy .dirHead{padding:16px 24px}
@@ -168,3 +168,10 @@ button.soft{border:1px solid #dcd5fa}
 .selfCheck ul{margin:0;padding-inline-start:21px}
 .selfCheck{margin-block:14px}
 
+
+/* Controles primarios y de navegación con espacio para interacción táctil. */
+:where(button, select, summary, .skip, .orientationBlock a, .dirRow .links a) { min-block-size: 44px; }
+body button { min-block-size: 44px; min-inline-size: 44px; }
+:where(.orientationBlock a, .dirRow .links a) { display: inline-flex; align-items: center; }
+:where(button, a, select, input, textarea, summary):focus-visible { outline: 3px solid #4d32b8; outline-offset: 3px; scroll-margin-block: 6rem; }
+@media (max-width: 760px) { nav button { padding-inline: 3px; } }

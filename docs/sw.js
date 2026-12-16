@@ -2,7 +2,7 @@
    Guarda la aplicación para que abra sin conexión (GitHub Pages / HTTPS).
    Precarga el caparazón + lectores (lectores.js / lectores-ocr.js).
    Bump CACHE cuando cambien index.html, app.js, styles.css o los lectores. */
-const CACHE = 'despega-v1'
+const CACHE = 'despega-v2'
 const SHELL = ['./', './index.html', './app.js', './styles.css', './lectores.js', './lectores-ocr.js', './manifest.webmanifest', './icon.svg']
 
 self.addEventListener('install', e => {

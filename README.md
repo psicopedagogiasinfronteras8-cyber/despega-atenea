@@ -15,6 +15,8 @@ El enfoque usa recuperación activa y práctica distribuida. La demo registra ac
 
 La carpeta `docs/` contiene `index.html`, `styles.css`, `app.js`, `lectores.js`, `lectores-ocr.js` y los archivos de la aplicación sin conexión: `sw.js`, `manifest.webmanifest` e `icon.svg`. Los lectores se descargan al usar PDF u OCR. Conserva las rutas relativas y el archivo `.nojekyll` para GitHub Pages. El tutor opcional con Ollama y la entrega autónoma de un solo HTML se distribuyen por separado en el proyecto Despega.
 
+En la raíz están las herramientas de estilo y compilación: `tema-despega.json` y `tema-despega.css` definen el tema «Horizonte», `generar-tema.mjs` lo regenera dentro de `docs/styles.css` (desde el marcador `/* Tema Despega generado */`) y `compilar-html.mjs` produce el HTML autónomo `Despega.html` (no se versiona). `REVISION.md` documenta la revisión de rendimiento y estabilidad del 16-dic-2026.
+
 ## Datos, respaldo y sin conexión
 
 - **Importar paquete.** En *Privacidad y datos*, «Importar paquete» restaura un `.json` exportado desde Despega y reemplaza los datos del navegador (con confirmación previa).

@@ -87,10 +87,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function isFunction(fn) {
 		return typeof fn === "function";
 	}
-	/**
-	* Write an own data property without invoking a target setter.
-	* The target must be a library-owned mutable ordinary record.
-	*/
+
 	function defineOwnDataField(target, key, value) {
 		const record = target;
 		if (key in target) {
@@ -117,12 +114,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		const fields = source;
 		for (const key in fields) if (Object.hasOwn(fields, key)) defineOwnDataField(target, key, fields[key]);
 	}
-	/**
-	* Shallow-copy own enumerable string and symbol values.
-	* Later sources override earlier sources.
-	*
-	* This is a record merge, not a general-purpose Object.assign replacement.
-	*/
+
 	function assignEnumerableDataFields(target, ...sources) {
 		for (const source of sources) {
 			if (source == null) continue;
@@ -767,13 +759,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				_defineProperty(this, "newCard", this.createNewCard);
 				_defineProperty(
 					this,
-					/**
-					* Replays a review history and returns the card and revlog produced by each
-					* review.
-					*
-					* The history is consumed as given: it must already be sorted by review time
-					* and must not contain manual ratings.
-					*/
+
 					"forward",
 					(input) => {
 						const { history } = input;
@@ -1168,7 +1154,7 @@ init_esm();
 		return leftTime < rightTime ? -1 : leftTime > rightTime ? 1 : 0;
 	};
 	const add$1 = (from, days) => new Date(from.getTime() + days * MS_PER_DAY$1);
-	/** Elapsed UTC time in fixed 24-hour days, independent of calendar boundaries. */
+
 	function elapsedUtcDays(from, to) {
 		return (to.getTime() - from.getTime()) / MS_PER_DAY$1;
 	}
@@ -1431,9 +1417,9 @@ init_esm();
 	init_error();
 	init_state_NPwq38gs();
 	init_objectSpread2();
-	/** @deprecated Use the selected scheduler/model schemas and explicit input conversion at application boundaries. */
+
 	var TypeConvert = class TypeConvert {
-		/** @deprecated Map legacy card fields to the selected scheduler's card input and deserialize dates explicitly. */
+
 		static card(card) {
 			return _objectSpread2(_objectSpread2({}, card), {}, {
 				state: TypeConvert.state(card.state),
@@ -1441,7 +1427,7 @@ init_esm();
 				last_review: card.last_review ? TypeConvert.time(card.last_review) : void 0
 			});
 		}
-		/** @deprecated Use ratingSchema for numeric values; map string labels explicitly before validation. */
+
 		static rating(value) {
 			if (typeof value === "string") {
 				const firstLetter = value.charAt(0).toUpperCase();
@@ -1452,7 +1438,7 @@ init_esm();
 			} else if (typeof value === "number") return value;
 			throw new FSRSValidationError(`Invalid rating:[${value}]`);
 		}
-		/** @deprecated Use stateSchema for numeric values; map string labels explicitly before validation. */
+
 		static state(value) {
 			if (typeof value === "string") {
 				const firstLetter = value.charAt(0).toUpperCase();
@@ -1463,7 +1449,7 @@ init_esm();
 			} else if (typeof value === "number") return value;
 			throw new FSRSValidationError(`Invalid state:[${value}]`);
 		}
-		/** @deprecated Use new Date(value) for supported serialized inputs and reject invalid dates before passing them to dateChrono. */
+
 		static time(value) {
 			if (value instanceof Date) return value;
 			const date = new Date(value);
@@ -1475,7 +1461,7 @@ init_esm();
 			} else if (typeof value === "number") return new Date(value);
 			throw new FSRSValidationError(`Invalid date:[${value}]`);
 		}
-		/** @deprecated Map review logs to the selected scheduler's revlog input; preserve pre-review timestamps for rollback. */
+
 		static review_log(log) {
 			return _objectSpread2(_objectSpread2({}, log), {}, {
 				due: TypeConvert.time(log.due),
@@ -1535,9 +1521,7 @@ init_esm();
 		};
 	}
 	const fnv1aMulberry32Rng = (seed) => mulberry32(fnv1a32(seed));
-	/**
-	* Applies deterministic fuzzing, preserving unfuzzed fractional intervals when configured.
-	*/
+
 	function withFuzzing(interval, elapsedDays, config, seed) {
 		if (!config.enableFuzz || interval < 2.5) return config.fractionalDays ? interval : Math.round(interval);
 		const { minInterval, maxInterval } = getFuzzRange(interval, elapsedDays, config.maximumInterval);
@@ -1548,18 +1532,11 @@ init_esm();
 // src/legacy/help.ts
 	init_error();
 	init_state_NPwq38gs();
-	/**
-	* 计算日期和时间的偏移，并返回一个新的日期对象。
-	* @param now 当前日期和时间
-	* @param t 时间偏移量，当 isDay 为 true 时表示天数，为 false 时表示分钟
-	* @param isDay （可选）是否按天数单位进行偏移，默认为 false，表示按分钟单位计算偏移
-	* @returns 偏移后的日期和时间对象
-	* @deprecated Use scheduler.chrono.add(date, days); convert minute offsets to days.
-	*/
+
 	function date_scheduler(now, t, isDay) {
 		return new Date(isDay ? TypeConvert.time(now).getTime() + t * 24 * 60 * 60 * 1e3 : TypeConvert.time(now).getTime() + t * 60 * 1e3);
 	}
-	/** @deprecated Use scheduler.chrono.difference(from, to) in days; choose fractional-day and rounding behavior explicitly. */
+
 	function date_diff(now, pre, unit) {
 		if (!now || !pre) throw new FSRSValidationError("Invalid date");
 		const diff = TypeConvert.time(now).getTime() - TypeConvert.time(pre).getTime();
@@ -1572,7 +1549,7 @@ init_esm();
 		}
 		return r;
 	}
-	/** @deprecated Format dates in the application with Intl.DateTimeFormat or an explicit formatter if the legacy output format is required. */
+
 	function formatDate(dateInput) {
 		const date = TypeConvert.time(dateInput);
 		const year = date.getFullYear();
@@ -1601,7 +1578,7 @@ init_esm();
 		"month",
 		"year"
 	];
-	/** @deprecated Format relative times in the application with Intl.RelativeTimeFormat; select units and rounding explicitly. */
+
 	function show_diff_message(due, last_review, unit, timeUnit = TIMEUNITFORMAT) {
 		due = TypeConvert.time(due);
 		last_review = TypeConvert.time(last_review);
@@ -1615,14 +1592,14 @@ init_esm();
 		}
 		return `${Math.floor(diff)}${unit ? timeUnit[i] : ""}`;
 	}
-	/** @deprecated Use grades from @open-spaced-repetition/srs-kit/primitives. */
+
 	const Grades = Object.freeze([
 		Rating.Again,
 		Rating.Hard,
 		Rating.Good,
 		Rating.Easy
 	]);
-	/** @deprecated Use getFuzzRange from the fuzzing core. */
+
 	function get_fuzz_range(interval, elapsed_days, maximum_interval) {
 		const { minInterval, maxInterval } = getFuzzRange(interval, elapsed_days, maximum_interval);
 		return {
@@ -1630,7 +1607,7 @@ init_esm();
 			max_ivl: maxInterval
 		};
 	}
-	/** @deprecated Use the configured scheduler.chrono.difference(from, to); preserve UTC calendar-day semantics explicitly if needed. */
+
 	function dateDiffInDays(last, cur) {
 		const utc1 = Date.UTC(last.getUTCFullYear(), last.getUTCMonth(), last.getUTCDate());
 		const utc2 = Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth(), cur.getUTCDate());
@@ -1641,9 +1618,9 @@ init_esm();
 	init_error();
 	init_state_NPwq38gs();
 	init_defineProperty();
-	/** @deprecated Use defineScheduler with an explicit model, chrono, and middleware. */
+
 	var AbstractScheduler = class {
-		/** @deprecated Use defineScheduler(...).create({ config }). */
+
 		constructor(card, now, model, parameters, strategies) {
 			_defineProperty(this, "last", void 0);
 			_defineProperty(this, "current", void 0);
@@ -1674,7 +1651,7 @@ init_esm();
 			this.current.reps += 1;
 			this._seed = `${this.review_time.getTime()}_${this.current.reps}_${this.current.difficulty * this.current.stability}`;
 		}
-		/** @deprecated Use scheduler.preview({ card, now }) from the new scheduler API. */
+
 		preview() {
 			return {
 				[Rating.Again]: this.review(Rating.Again),
@@ -1687,7 +1664,7 @@ init_esm();
 		*previewIterator() {
 			for (const grade of Grades) yield this.review(grade);
 		}
-		/** @deprecated Use scheduler.review({ card, now, grade }) from the new scheduler API. */
+
 		review(grade) {
 			const { state } = this.last;
 			let item;
@@ -1845,14 +1822,14 @@ init_esm();
 	const default_maximum_interval = 36500;
 	const default_enable_fuzz = false;
 	const default_enable_short_term = true;
-	/** Package version only; read the selected model name from scheduler.definition.model.name. */
+
 	const FSRSVersion = `v${version}`;
 	const S_MIN = FSRS6_MODEL_BOUNDS.sMin;
 	const S_MAX = FSRS6_MODEL_BOUNDS.sMax;
 	const INIT_S_MAX = 100;
 	const default_w = FSRS6_DEFAULT_WEIGHTS;
 	const W17_W18_Ceiling = 2;
-	/** @deprecated Use clipFSRS6Parameters from ts-fsrs/models/fsrs-6 to clip weights; it returns weights, not a bounds array. */
+
 	const CLAMP_PARAMETERS = FSRS6ParameterBounds;
 
 // src/middlewares/learning-steps/core.ts
@@ -1882,12 +1859,7 @@ init_esm();
 		if (!Number.isFinite(minutes) || !Number.isFinite(minutes * 60)) throw new FSRSValidationError(`Invalid step value: ${step}`);
 		return minutes;
 	};
-	/**
-	* Calculates the grade-specific schedule for the current learning step.
-	*
-	* The focused config keeps this core independent from the legacy
-	* `FSRSParameters` shape so it can also drive the scheduler middleware.
-	*/
+
 	const calculateLearningSteps = (config, state, learningStep) => {
 		const steps = state === State.Relearning || state === State.Review ? config.relearningSteps : config.learningSteps;
 		const stepsLength = steps.length;
@@ -2027,18 +1999,7 @@ init_esm();
 	init_error();
 	init_parameters$5();
 	init_state_NPwq38gs();
-	/**
-	* @returns The input if the parameters are valid, throws if they are invalid
-	* @example
-	* try {
-	*   generatorParameters({
-	*     w: checkParameters([0.40255])
-	*   });
-	* } catch (e: any) {
-	*   alert(e);
-	* }
-	* @deprecated Use the selected model's parameter helpers, such as migrateFSRS6Parameters and checkFSRS6Parameters from ts-fsrs/models/fsrs-6.
-	*/
+
 	const checkParameters = (parameters) => {
 		if (parameters.find((param) => !Number.isFinite(param)) !== void 0) throw new FSRSValidationError(`Non-finite or NaN value in parameters ${parameters}`);
 		else if (![
@@ -2048,7 +2009,7 @@ init_esm();
 		].includes(parameters.length)) throw new FSRSValidationError(`Invalid parameter length: ${parameters.length}. Must be 17, 19 or 21 for FSRSv4, 5 and 6 respectively.`);
 		return parameters;
 	};
-	/** @deprecated Use DefaultScheduler(options) or defineScheduler(...).create({ config }). */
+
 	const generatorParameters = (props) => {
 		var _props$enable_short_t, _props$enable_fuzz;
 		const learning_steps = Array.isArray(props === null || props === void 0 ? void 0 : props.learning_steps) ? props.learning_steps : defaultLearningSteps;
@@ -2065,15 +2026,7 @@ init_esm();
 			relearning_steps
 		};
 	};
-	/**
-	* Create an empty card
-	* @param now Current time
-	* @example
-	* ```typescript
-	* const card: Card = createEmptyCard(new Date());
-	* ```
-	* @deprecated Use scheduler.newCard({ now }) from DefaultScheduler or defineScheduler.
-	*/
+
 	function createEmptyCard(now) {
 		return {
 			due: now ? TypeConvert.time(now) : /* @__PURE__ */ new Date(),
@@ -2148,9 +2101,7 @@ init_esm();
 				const { decay, factor } = this.getDecayFactor();
 				return Math.max(Math.round(s / factor * (Math.pow(desired_retention, 1 / decay) - 1)), 1);
 			}
-			/**
-			* @see https://github.com/open-spaced-repetition/fsrs4anki/issues/697
-			*/
+
 			linear_damping(delta_d, old_d) {
 				return roundTo(delta_d * (10 - old_d) / 9, 8);
 			}
@@ -2317,14 +2268,7 @@ init_esm();
 	}));
 
 // src/middlewares/monotonic-interval/core.ts
-/**
-	* Keeps rating intervals monotonic after rounding and fuzzing.
-	*
-	* The first interval is capped at the maximum. Zero-day intervals may remain
-	* equal; after a positive result, each later interval is kept at least one day
-	* after the previous result until the maximum is reached. The input tuple is
-	* never mutated.
-	*/
+
 	function calculateScheduleDays(candidates, maximumInterval) {
 		const first = Math.min(candidates[0], maximumInterval);
 		if (candidates.length === 1) return [first];
@@ -2345,15 +2289,7 @@ init_esm();
 	}
 	const SECONDS_PER_DAY = 86400;
 	const toSeconds = (days) => Math.round(days * SECONDS_PER_DAY);
-	/**
-	* Keeps the current rating interval after every lower rating.
-	*
-	* Once a day interval appears, later ratings advance by at least one day and
-	* sub-day candidates are ignored. Otherwise sub-day intervals never decrease,
-	* and a candidate that is not lower than the previous one advances by one
-	* second when it would land on the same second as the previous result. Zero-day
-	* intervals may remain equal.
-	*/
+
 	function calculateScheduleDay(candidates, maximumInterval) {
 		var _scheduledDay;
 		let scheduledDay;
@@ -2370,7 +2306,7 @@ init_esm();
 	}
 
 // src/legacy/strategies/types.ts
-/** @deprecated Use defineScheduler and defineMiddleware to compose scheduling policies. */
+
 	let StrategyMode = /* @__PURE__ */ function(StrategyMode) {
 		StrategyMode["SCHEDULER"] = "Scheduler";
 		StrategyMode["LEARNING_STEPS"] = "LearningSteps";
@@ -2411,9 +2347,7 @@ init_esm();
 				next_steps: Math.max(0, (_steps$grade$nextStep = (_steps$grade2 = steps[grade]) === null || _steps$grade2 === void 0 ? void 0 : _steps$grade2.nextStep) !== null && _steps$grade$nextStep !== void 0 ? _steps$grade$nextStep : 0)
 			};
 		}
-		/**
-		* @description This function applies the learning steps based on the current card's state and grade.
-		*/
+
 		applyLearningSteps(nextCard, grade, to_state) {
 			const { scheduled_minutes, next_steps } = this.getLearningInfo(this.current, grade);
 			if (scheduled_minutes > 0 && scheduled_minutes < 1440) {
@@ -2494,9 +2428,7 @@ init_esm();
 			this.next.set(Rating.Easy, item_easy);
 			return this.next.get(grade);
 		}
-		/**
-		* Review next_ds
-		*/
+
 		next_ds(t, g, retrievability) {
 			const next_state = this.model.step({
 				memoryState: this.current,
@@ -2509,9 +2441,7 @@ init_esm();
 			card.stability = next_state.stability;
 			return card;
 		}
-		/**
-		* Review next_interval
-		*/
+
 		next_interval(next_hard, next_good, next_easy, interval) {
 			const { maximum_interval } = this.parameters;
 			const [hard_interval, good_interval, easy_interval] = calculateScheduleDays([
@@ -2534,9 +2464,7 @@ init_esm();
 				maximumInterval: params.maximum_interval
 			}, this._seed);
 		}
-		/**
-		* Review next_state
-		*/
+
 		next_state(next_hard, next_good, next_easy) {
 			next_hard.state = State.Review;
 			next_hard.learning_steps = 0;
@@ -2578,9 +2506,7 @@ init_esm();
 			card.stability = next_state.stability;
 			return card;
 		}
-		/**
-		* @see https://github.com/open-spaced-repetition/ts-fsrs/issues/98#issuecomment-2241923194
-		*/
+
 		learningState(grade) {
 			return this.reviewState(grade);
 		}
@@ -2598,9 +2524,7 @@ init_esm();
 			this.update_next(next_again, next_hard, next_good, next_easy);
 			return this.next.get(grade);
 		}
-		/**
-		* Review/New next_interval
-		*/
+
 		next_interval(next_again, next_hard, next_good, next_easy, interval) {
 			const { maximum_interval } = this.parameters;
 			const [again_interval, hard_interval, good_interval, easy_interval] = calculateScheduleDays([
@@ -2629,9 +2553,7 @@ init_esm();
 				maximumInterval: params.maximum_interval
 			}, this._seed);
 		}
-		/**
-		* Review/New next_state
-		*/
+
 		next_state(next_again, next_hard, next_good, next_easy) {
 			next_again.state = State.Review;
 			next_again.learning_steps = 0;
@@ -2671,40 +2593,18 @@ init_esm();
 	init_state_NPwq38gs();
 	init_defineProperty();
 	init_objectSpread2();
-	/**
-	* The `Reschedule` class provides methods to handle the rescheduling of cards based on their review history.
-	* determine the next review dates and update the card's state accordingly.
-	*/
+
 	var Reschedule = class {
-		/**
-		* Creates an instance of the `Reschedule` class.
-		* @param fsrs - An instance of the FSRS class used for scheduling.
-		*/
+
 		constructor(fsrs) {
 			_defineProperty(this, "fsrs", void 0);
 			this.fsrs = fsrs;
 		}
-		/**
-		* Replays a review for a card and determines the next review date based on the given rating.
-		* @param card - The card being reviewed.
-		* @param reviewed - The date the card was reviewed.
-		* @param rating - The grade given to the card during the review.
-		* @returns A `RecordLogItem` containing the updated card and review log.
-		*/
+
 		replay(card, reviewed, rating) {
 			return this.fsrs.next(card, reviewed, rating);
 		}
-		/**
-		* Processes a manual review for a card, allowing for custom state, stability, difficulty, and due date.
-		* @param card - The card being reviewed.
-		* @param state - The state of the card after the review.
-		* @param reviewed - The date the card was reviewed.
-		* @param stability - (Optional) The stability of the card.
-		* @param difficulty - (Optional) The difficulty of the card.
-		* @param due - (Optional) The due date for the next review.
-		* @returns A `RecordLogItem` containing the updated card and review log.
-		* @throws Will throw an error if the state or due date is not provided when required.
-		*/
+
 		handleManualRating(card, state, reviewed, stability, difficulty, due) {
 			if (typeof state === "undefined") throw new FSRSValidationError("reschedule: state is required for manual rating");
 			let log;
@@ -2751,13 +2651,7 @@ init_esm();
 				log
 			};
 		}
-		/**
-		* Reschedules a card based on its review history.
-		*
-		* @param current_card - The card to be rescheduled.
-		* @param reviews - An array of review history objects.
-		* @returns An array of record log items representing the rescheduling process.
-		*/
+
 		reschedule(current_card, reviews) {
 			const collections = [];
 			let cur_card = createEmptyCard(current_card.due);
@@ -2816,11 +2710,9 @@ init_esm();
 	init_objectSpread2();
 	var _parameters = /* @__PURE__ */ new WeakMap();
 	var _model = /* @__PURE__ */ new WeakMap();
-	/**
-	* @deprecated Use DefaultScheduler or defineScheduler for scheduling. Select FSRS-6 explicitly when retaining the legacy model.
-	*/
+
 	var FSRS = class {
-		/** @deprecated Use DefaultScheduler(options) or defineScheduler(...).create({ config }). */
+
 		constructor(parameters = {}) {
 			_defineProperty(this, "strategyHandler", /* @__PURE__ */ new Map());
 			_defineProperty(this, "Scheduler", void 0);
@@ -2833,15 +2725,15 @@ init_esm();
 			});
 			this.parameters = parameters;
 		}
-		/** @deprecated Use the model property of a scheduler created with DefaultScheduler or defineScheduler. */
+
 		get model() {
 			return _classPrivateFieldGet2(_model, this);
 		}
-		/** @deprecated Use scheduler.config on a scheduler created with DefaultScheduler or defineScheduler. */
+
 		get parameters() {
 			return _classPrivateFieldGet2(_parameters, this);
 		}
-		/** @deprecated Create a new scheduler with the updated config; scheduler.config is readonly. */
+
 		set parameters(parameters) {
 			const normalized = this.prepare_parameters(parameters);
 			_classPrivateFieldSet2(_parameters, this, new Proxy(normalized, this.params_handler_proxy()));
@@ -2868,12 +2760,12 @@ init_esm();
 				return true;
 			} };
 		}
-		/** @deprecated Compose policies with defineScheduler(...).use(defineMiddleware(...)). */
+
 		useStrategy(mode, handler) {
 			this.strategyHandler.set(mode, handler);
 			return this;
 		}
-		/** @deprecated Create a new scheduler definition with only the required middleware. */
+
 		clearStrategy(mode) {
 			if (mode) this.strategyHandler.delete(mode);
 			else this.strategyHandler.clear();
@@ -2882,68 +2774,25 @@ init_esm();
 		getScheduler(card, now) {
 			return new ((this.strategyHandler.get("Scheduler")) || this.Scheduler)(card, now, _classPrivateFieldGet2(_model, this), _classPrivateFieldGet2(_parameters, this), this.strategyHandler);
 		}
-		/**
-		* Display the collection of cards and logs for the four scenarios after scheduling the card at the current time.
-		* @param card Card to be processed
-		* @param now Current time or scheduled time
-		* @example
-		* ```typescript
-		* const card: Card = createEmptyCard(new Date());
-		* const f = fsrs();
-		* const recordLog = f.repeat(card, new Date());
-		* ```
-		* @deprecated Use scheduler.preview({ card, now }) with the new card shape.
-		*/
+
 		repeat(card, now) {
 			return this.getScheduler(card, now).preview();
 		}
-		/**
-		* Display the collection of cards and logs for the card scheduled at the current time, after applying a specific grade rating.
-		* @param card Card to be processed
-		* @param now Current time or scheduled time
-		* @param grade Rating of the review (Again, Hard, Good, Easy)
-		* @example
-		* ```typescript
-		* const card: Card = createEmptyCard(new Date());
-		* const f = fsrs();
-		* const recordLogItem = f.next(card, new Date(), Rating.Again);
-		* ```
-		* @deprecated Use scheduler.review({ card, now, grade }) with the new card shape.
-		*/
+
 		next(card, now, grade) {
 			const instance = this.getScheduler(card, now);
 			const g = TypeConvert.rating(grade);
 			if (g === Rating.Manual) throw new FSRSValidationError("Cannot review a manual rating");
 			return instance.review(g);
 		}
-		/**
-		* Get the retrievability of the card
-		* @param card  Card to be processed
-		* @param now  Current time or scheduled time
-		* @returns  The retrievability of the card
-		* @deprecated Use scheduler.model.forgettingCurve(memoryState, elapsedDays). Return 0 for New cards and clamp elapsedDays to at least zero; preserve floored elapsed 24-hour days for legacy parity rather than assuming calendar-day chronology is equivalent.
-		*/
+
 		retrievability(card, now) {
 			const processedCard = TypeConvert.card(card);
 			now = now ? TypeConvert.time(now) : /* @__PURE__ */ new Date();
 			const t = processedCard.state !== State.New ? Math.max(date_diff(now, processedCard.last_review, "days"), 0) : 0;
 			return processedCard.state !== State.New ? _classPrivateFieldGet2(_model, this).forgettingCurve(processedCard, t) : 0;
 		}
-		/**
-		*
-		* @param card Card to be processed
-		* @param log last review log
-		* @example
-		* ```typescript
-		* const now = new Date();
-		* const f = fsrs();
-		* const emptyCard = createEmptyCard(now);
-		* const repeat = f.repeat(emptyCard, now);
-		* const { card, log } = repeat[Rating.Hard];
-		* const rollbackCard = f.rollback(card, log);
-		* ```
-		* @deprecated Use scheduler.rollback({ card, revlog }) with matching new-format records.
-		*/
+
 		rollback(card, log) {
 			const processedCard = TypeConvert.card(card);
 			const processedLog = TypeConvert.review_log(log);
@@ -2976,22 +2825,7 @@ init_esm();
 				last_review
 			});
 		}
-		/**
-		*
-		* @param card Card to be processed
-		* @param now Current time or scheduled time
-		* @param reset_count Should the review count information(reps,lapses) be reset. (Optional)
-		* @example
-		* ```typescript
-		* const now = new Date();
-		* const f = fsrs();
-		* const emptyCard = createEmptyCard(now);
-		* const scheduling_cards = f.repeat(emptyCard, now);
-		* const { card, log } = scheduling_cards[Rating.Hard];
-		* const forgetCard = f.forget(card, new Date(), true);
-		* ```
-		* @deprecated Use scheduler.forget({ card, now }); configure clearStatsOnForget explicitly to preserve the desired counter behavior.
-		*/
+
 		forget(card, now, reset_count = false) {
 			const processedCard = TypeConvert.card(card);
 			now = TypeConvert.time(now);
@@ -3021,44 +2855,7 @@ init_esm();
 				log: forget_log
 			};
 		}
-		/**
-		* Reschedules the current card and returns the rescheduled collections and reschedule item.
-		*
-		* @param {CardInput | Card} current_card - The current card to be rescheduled.
-		* @param {Array<FSRSHistory>} reviews - The array of FSRSHistory objects representing the reviews.
-		* @param {Partial<RescheduleOptions>} options - The optional reschedule options.
-		* @returns {IReschedule} - The rescheduled collections and reschedule item.
-		*
-		* @example
-		* ```typescript
-		* const f = fsrs()
-		* const grades: Grade[] = [Rating.Good, Rating.Good, Rating.Good, Rating.Good]
-		* const reviews_at = [
-		*   new Date(2024, 8, 13),
-		*   new Date(2024, 8, 13),
-		*   new Date(2024, 8, 17),
-		*   new Date(2024, 8, 28),
-		* ]
-		*
-		* const reviews: FSRSHistory[] = []
-		* for (let i = 0; i < grades.length; i++) {
-		*   reviews.push({
-		*     rating: grades[i],
-		*     review: reviews_at[i],
-		*   })
-		* }
-		*
-		* const results_short = scheduler.reschedule(
-		*   createEmptyCard(),
-		*   reviews,
-		*   {
-		*     skipManual: false,
-		*   }
-		* )
-		* console.log(results_short)
-		* ```
-		* @deprecated Use Reschedule from ts-fsrs/reschedule; convert history to rating/reviewTime records.
-		*/
+
 		reschedule(current_card, reviews = [], options = {}) {
 			const { reviewsOrderBy, skipManual = true, now = /* @__PURE__ */ new Date(), update_memory_state: updateMemoryState = false } = options;
 			if (reviewsOrderBy && typeof reviewsOrderBy === "function") reviews.sort(reviewsOrderBy);
@@ -3074,30 +2871,13 @@ init_esm();
 			};
 		}
 	};
-	/**
-	* Create a new instance of TS-FSRS
-	* @deprecated Use DefaultScheduler or defineScheduler for scheduling. Select FSRS-6 explicitly when retaining the legacy model.
-	* @param params FSRSParameters
-	* @example
-	* ```typescript
-	* const f = fsrs();
-	* ```
-	* @example
-	* ```typescript
-	* const params: FSRSParameters = generatorParameters({ maximum_interval: 1000 });
-	* const f = fsrs(params);
-	* ```
-	* @example
-	* ```typescript
-	* const f = fsrs({ maximum_interval: 1000 });
-	* ```
-	*/
+
 	const fsrs = (params) => {
 		return new FSRS(params || {});
 	};
 
 // src/middlewares/cost-adr/constants.ts
-/** Default used by fsrs-rs examples/cost_adr.rs, ExampleConfig::default(). */
+
 	const COST_ADR_DEFAULT_GOAL_COST_WEIGHT = 64;
 	const COST_ADR_DEFAULT_POLICY = Object.freeze({
 		coefficients: Object.freeze([
@@ -3195,10 +2975,7 @@ init_esm();
 	init_esm();
 	init_schema$1();
 	const costAdrRetentionsSymbol = Symbol("ts-fsrs.cost-adr.retentions");
-	/**
-	* Use instead of fixed desired-retention middleware. Interval limits belong to
-	* schedulerMaximumIntervalMiddleware.
-	*/
+
 	const schedulerCostAdrMiddleware = defineMiddleware({
 		name: Symbol("ts-fsrs.cost-adr"),
 		schema: { config: costAdrConfigSchema },
@@ -3464,22 +3241,7 @@ init_esm();
 		};
 		return resolved;
 	}
-	/**
-	* Applies steps and graduation to a grade's interval. The model interval is
-	* only evaluated when a policy needs it.
-	*
-	* Examples with steps `['1m', '10m']` / `['10m']` and `graduatingInterval: 1`:
-	*
-	* | Card                | Grade | Override | Step  | Model | Interval       |
-	* | ------------------- | ----- | -------- | ----- | ----- | -------------- |
-	* | New                 | Good  | off      | 10m   | -     | 10m            |
-	* | New                 | Again | on       | 1m    | 3s    | 1m             |
-	* | New                 | Hard  | on       | 5.5m  | 14h   | 14h            |
-	* | Review              | Again | on       | 10m   | 13d   | 1d (capped)    |
-	* | Learning, last step | Good  | on/off   | -     | 7m    | 1d (graduates) |
-	* | Review              | Good  | on/off   | -     | 2h    | 1d             |
-	* | Review, empty steps | Good  | on/off   | -     | 2h    | 2h             |
-	*/
+
 	function getLearningStepInterval(resolved, grade, { allowModelOverride, graduatingInterval }, modelInterval) {
 		const stepInterval = resolved.stepIntervals[grade];
 		switch (grade) {
@@ -3515,7 +3277,7 @@ init_esm();
 
 // src/middlewares/leech/middleware.ts
 	init_esm();
-	/** Register before middleware that writes scheduleStatus after next(). */
+
 	const schedulerLeechMiddleware = defineMiddleware({
 		name: Symbol("ts-fsrs.leech"),
 		scheduleStatus: ["suspended"],
@@ -3560,7 +3322,7 @@ init_esm();
 
 // src/middlewares/maximum-interval/middleware.ts
 	init_esm();
-	/** Register after learning steps so explicit steps can keep their exact delay. */
+
 	const schedulerMaximumIntervalMiddleware = defineMiddleware({
 		name: Symbol("ts-fsrs.maximum-interval"),
 		schema: { config: monotonicIntervalConfigSchema },
@@ -3572,7 +3334,7 @@ init_esm();
 
 // src/middlewares/monotonic-interval/middleware.ts
 	init_esm();
-	/** Register after fuzzing and learning steps, when present. */
+
 	const schedulerMonotonicIntervalMiddleware = defineMiddleware({
 		name: Symbol("ts-fsrs.monotonic-interval"),
 		schema: { config: monotonicIntervalConfigSchema },
@@ -3608,7 +3370,7 @@ init_esm();
 
 // src/middlewares/scheduled-days/middleware.ts
 	init_esm();
-	/** Register before interval middleware so it records their final value on unwind. */
+
 	const schedulerScheduledDaysMiddleware = defineMiddleware({
 		name: Symbol("ts-fsrs.scheduled-days"),
 		schema: {
@@ -4377,9 +4139,7 @@ init_esm();
 				const intervalModifier = roundTo((Math.pow(desired_retention, 1 / -FSRS5_DECAY) - 1) / FSRS5_FACTOR, 8);
 				return Math.max(Math.round(s * intervalModifier), 1);
 			}
-			/**
-			* @see https://github.com/open-spaced-repetition/fsrs4anki/issues/697
-			*/
+
 			linear_damping(delta_d, old_d) {
 				return roundTo(delta_d * (10 - old_d) / 9, 8);
 			}
@@ -4683,7 +4443,7 @@ init_esm();
 			derivative: decay * Math.pow(base, decay - 1) * scale
 		};
 	}
-	/** Clamp the state and prepare time-independent values once per curve or interval solve. */
+
 	function prepare_curve(w, state, bounds) {
 		const { sMin, sMax, stabilityFastMin, stabilityFastMax, dMin, dMax } = bounds;
 		const s = clamp(state.stability, sMin, sMax);
@@ -4720,10 +4480,7 @@ init_esm();
 			total
 		};
 	}
-	/**
-	* Evaluate the FSRS-7 dual-trace curve using the standard model bounds.
-	* Does not validate weights; callers must supply valid FSRS-7 weights.
-	*/
+
 	function curve(weights, elapsedDays, state) {
 		return compute_curve(elapsedDays, prepare_curve(weights, state, FSRS7_MODEL_BOUNDS));
 	}
@@ -4749,14 +4506,11 @@ init_esm();
 				const w = this.weights;
 				return w[4] - Math.exp(w[5] * (grade - 1)) + 1;
 			}
-			/**
-			* Retrievability and its elapsed-day derivative, plus the raw trace recalls
-			* and the unnormalised weights mixing them.
-			*/
+
 			curve(t, state) {
 				return compute_curve(t, prepare_curve(this.weights, state, this.bounds));
 			}
-			/** Raw fractional days for retention in (0,1); rates >= 0.9999 yield zero. */
+
 			next_interval(state, desiredRetention) {
 				const { sMin, sMax, stabilityFastMin, stabilityFastMax } = this.bounds;
 				if (!Number.isFinite(desiredRetention) || desiredRetention <= 0 || desiredRetention >= 1) throw new FSRSValidationError("Desired retention rate should be in the range (0,1)");
@@ -4840,7 +4594,7 @@ init_esm();
 	}));
 
 // src/models/fsrs-7/parameters.ts
-/** FSRS-7's fast trace is intrinsic; clipping is independent of learning steps. */
+
 	function clipFSRS7Parameters(parameters) {
 		const clipped = Array.from(parameters);
 		if (clipped.length < FSRS7_DEFAULT_WEIGHTS.length) return clipped;
@@ -4854,7 +4608,7 @@ init_esm();
 		if (parameters.length !== FSRS7_DEFAULT_WEIGHTS.length || !clipFSRS7Parameters(parameters).every((value, index) => value === parameters[index])) throw new FSRSValidationError("Expected FSRS7 weights within model bounds.");
 		return parameters;
 	}
-	/** Previous FSRS parameter layouts cannot be converted into the dual-trace model. */
+
 	function migrateFSRS7Parameters(parameters) {
 		if (!parameters || parameters.length === 0) return [...FSRS7_DEFAULT_WEIGHTS];
 		if (parameters.length !== FSRS7_DEFAULT_WEIGHTS.length) throw new FSRSValidationError(`Invalid parameters length "${parameters.length}", expected 34. FSRS-7 requires its own weights; replay review history to migrate memory states.`);
@@ -5231,6 +4985,7 @@ const BANCO_EJERCICIOS = {
 
 ;
 !function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define.amd?define(f):(typeof self!='undefined'?self:this).fflate=f()}(function(){var _e={};"use strict";_e.deflate=xt,_e.deflateSync=zt,_e.inflate=St,_e.inflateSync=At,_e.gzip=Tt,_e.compress=Tt,_e.gzipSync=It,_e.compressSync=It,_e.gunzip=Ft,_e.gunzipSync=qt,_e.zlib=jt,_e.zlibSync=Gt,_e.unzlib=Bt,_e.unzlibSync=Ht,_e.gzip=Tt,_e.compress=Tt,_e.decompress=Vt,_e.decompressSync=Yt,_e.strToU8=tn,_e.strFromU8=nn,_e.zip=mn,_e.zipSync=bn,_e.unzip=Sn,_e.unzipSync=An;var t=(typeof module!='undefined'&&typeof exports=='object'?function(_f){"use strict";var e,t,r,n=";var __w=require('worker_threads');__w.parentPort.on('message',function(m){onmessage({data:m})}),postMessage=function(m,t){__w.parentPort.postMessage(m,t)},close=process.exit;self=global";try{e=require("worker_threads"),t=e.Worker,r=e.isMarkedAsUntransferable}catch(e){}_f.default=t?function(e,o,s,a){var u=!1,i=new t(e+n,{eval:!0}).on("error",function(e){return a(e,null)}).on("message",function(e){return a(null,e)}).on("exit",function(e){e&&!u&&a(Error("exited with code "+e),null)});return i.postMessage(s),i.postMessage=function(e,n){r&&n&&(n=n.filter(function(e){return!r(e)})),t.prototype.postMessage.call(i,e,n)},i.terminate=function(){return u=!0,t.prototype.terminate.call(i)},i}:function(e,t,r,n){setImmediate(function(){return n(Error("async operations unsupported - update to Node 12+ (or Node 10-11 with the --experimental-worker CLI flag)"),null)});var o=function(){};return{terminate:o,postMessage:o}};return _f}:function(_f){"use strict";var e={};_f.default=function(r,t,s,a){var n=new Worker(e[t]||(e[t]=URL.createObjectURL(new Blob([r+';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'],{type:"text/javascript"}))));return n.onmessage=function(e){var r=e.data,t=r.$e$;if(t){var s=Error(t[0]);s.code=t[1],s.stack=t[2],a(s,null)}else a(null,r)},n.postMessage(s),n};return _f})({}),n=Uint8Array,r=Uint16Array,e=Int32Array,i=new n([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),o=new n([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),s=new n([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),a=function(t,n){for(var i=new r(31),o=0;o<31;++o)i[o]=n+=1<<t[o-1];var s=new e(i[30]);for(o=1;o<30;++o)for(var a=i[o];a<i[o+1];++a)s[a]=a-i[o]<<5|o;return{b:i,r:s}},u=a(i,2),h=u.b,f=u.r;h[28]=258,f[258]=28;for(var c=a(o,0),l=c.b,p=c.r,v=new r(32768),d=0;d<32768;++d){var g=(43690&d)>>1|(21845&d)<<1;v[d]=((65280&(g=(61680&(g=(52428&g)>>2|(13107&g)<<2))>>4|(3855&g)<<4))>>8|(255&g)<<8)>>1}var y=function(t,n,e){for(var i=t.length,o=0,s=new r(n);o<i;++o)t[o]&&++s[t[o]-1];var a,u=new r(n);for(o=1;o<n;++o)u[o]=u[o-1]+s[o-1]<<1;if(e){a=new r(1<<n);var h=15-n;for(o=0;o<i;++o)if(t[o])for(var f=o<<4|t[o],c=n-t[o],l=u[t[o]-1]++<<c,p=l|(1<<c)-1;l<=p;++l)a[v[l]>>h]=f}else for(a=new r(i),o=0;o<i;++o)t[o]&&(a[o]=v[u[t[o]-1]++]>>15-t[o]);return a},m=new n(288);for(d=0;d<144;++d)m[d]=8;for(d=144;d<256;++d)m[d]=9;for(d=256;d<280;++d)m[d]=7;for(d=280;d<288;++d)m[d]=8;var b=new n(32);for(d=0;d<32;++d)b[d]=5;var w=y(m,9,0),x=y(m,9,1),z=y(b,5,0),k=y(b,5,1),M=function(t){for(var n=t[0],r=1;r<t.length;++r)t[r]>n&&(n=t[r]);return n},S=function(t,n,r){var e=n/8|0;return(t[e]|t[e+1]<<8)>>(7&n)&r},A=function(t,n){var r=n/8|0;return(t[r]|t[r+1]<<8|t[r+2]<<16)>>(7&n)},D=function(t){return(t+7)/8|0},C=function(t,r,e){return(null==r||r<0)&&(r=0),(null==e||e>t.length)&&(e=t.length),new n(t.subarray(r,e))};_e.FlateErrorCode={UnexpectedEOF:0,InvalidBlockType:1,InvalidLengthLiteral:2,InvalidDistance:3,StreamFinished:4,NoStreamHandler:5,InvalidHeader:6,NoCallback:7,InvalidUTF8:8,InvalidExtraField:9,InvalidDate:10,FilenameTooLong:11,StreamFinishing:12,InvalidZipData:13,UnknownCompressionMethod:14,CommentTooLong:15};var T=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","invalid extra field","date not in range 1980-2099","filename too long","stream finishing","invalid zip data","comment too long"],I=function(t,n,r){var e=Error(n||T[t]);if(e.code=t,Error.captureStackTrace&&Error.captureStackTrace(e,I),!r)throw e;return e},U=function(t,r,e,a){var u=t.length,f=a?a.length:0,c=8*u,p=!e,v=r.i,d=p||2!=v,g=r.f||0,m=r.p||0,b=r.b||0,w=r.l,z=r.d,T=r.m,U=r.n;if(!u||g&&!w)return p?new n(0):e.subarray(0,r.b||0);p&&(e=new n(3*u));var O=function(t){var r=e.length;if(t>r){var i=new n(Math.max(2*r,t));i.set(e),e=i}};do{if(!w){g=S(t,m,1);var F=S(t,m+1,3);if(m+=3,!F){var q=t[(V=D(m)+4)-4]|t[V-3]<<8,E=V+q;if(E>u){v&&I(0);break}d&&O(b+q),e.set(t.subarray(V,Math.min(E,V+e.length-b)),b),r.b=b+=q,r.p=m=8*E,r.f=g;continue}if(1==F)w=x,z=k,T=9,U=5;else if(2==F){var Z=S(t,m,31)+257,j=S(t,m+10,15)+4,G=Z+S(t,m+5,31)+1;m+=14;for(var $=new n(G),L=new n(19),B=0;B<j;++B)L[s[B]]=S(t,m+3*B,7);m+=3*j;var H=M(L),N=(1<<H)-1,P=y(L,H,1);for(B=0;B<G;){var V,Y=P[S(t,m,N)];if(m+=15&Y,(V=Y>>4)<16)$[B++]=V;else{var J=0,K=0;for(16==V?(K=3+S(t,m,3),m+=2,J=$[B-1]):17==V?(K=3+S(t,m,7),m+=3):18==V&&(K=11+S(t,m,127),m+=7);K--;)$[B++]=J}}var Q=$.subarray(0,Z),R=$.subarray(Z);T=M(Q),U=M(R),w=y(Q,T,1),z=y(R,U,1)}else I(1);if(m>c){v&&I(0);break}}d&&O(b+131072);for(var W=(1<<T)-1,X=(1<<U)-1,_=m;;_=m){var tt=(J=w[A(t,m)&W])>>4;if((m+=15&J)>c){v&&I(0);break}if(J||I(2),tt<256)e[b++]=tt;else{if(256==tt){_=m,w=null;break}var nt=tt-254;tt>264&&(nt=S(t,m,(1<<(it=i[B=tt-257]))-1)+h[B],m+=it);var rt=z[A(t,m)&X],et=rt>>4;if(rt||I(3),m+=15&rt,R=l[et],et>3){var it=o[et];R+=A(t,m)&(1<<it)-1,m+=it}if(m>c){v&&I(0);break}d&&O(b+131072);var ot=b+nt;if(b<R){var st=f-R,at=Math.min(R,ot);for(st+b<0&&I(3);b<at;++b)e[b]=a[st+b]}for(;b<ot;++b)e[b]=e[b-R]}}r.l=w,r.p=_,r.b=b,r.f=g,w&&(g=1,r.m=T,r.d=z,r.n=U)}while(!g&&(d||b<e.length));return b!=e.length&&p?C(e,0,b):e.subarray(0,b)},O=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8},F=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8,t[e+2]|=r>>16},q=function(t,e){for(var i=[],o=0;o<t.length;++o)t[o]&&i.push({s:o,f:t[o]});var s=i.length,a=i.slice();if(s<=1){var u=s&&i[0].s,h=new n(u+1);return h[u]=1,{t:h,l:1}}i.sort(function(t,n){return t.f-n.f}),i.push({s:-1,f:25001});var f=i[0],c=i[1],l=0,p=1,v=2;for(i[0]={s:-1,f:f.f+c.f,l:f,r:c};p!=s-1;)f=i[i[l].f<i[v].f?l++:v++],c=i[l!=p&&i[l].f<i[v].f?l++:v++],i[p++]={s:-1,f:f.f+c.f,l:f,r:c};var d=a[0].s;for(o=1;o<s;++o)a[o].s>d&&(d=a[o].s);var g=new r(d+1),y=E(i[p-1],g,0);if(y>e){o=0;var m=0,b=y-e,w=1<<b;for(a.sort(function(t,n){return g[n.s]-g[t.s]||t.f-n.f});o<s;++o){var x=a[o].s;if(!(g[x]>e))break;m+=w-(1<<y-g[x]),g[x]=e}for(m>>=b;m>0;){var z=a[o].s;g[z]<e?m-=1<<e-g[z]++-1:++o}for(;o>=0&&m;--o){var k=a[o].s;g[k]==e&&(--g[k],++m)}y=e}return{t:new n(g),l:y}},E=function(t,n,r){return-1==t.s?Math.max(E(t.l,n,r+1),E(t.r,n,r+1)):n[t.s]=r},Z=function(t){for(var n=t.length;n&&!t[--n];);for(var e=new r(++n),i=0,o=t[0],s=1,a=function(t){e[i++]=t},u=1;u<=n;++u)if(t[u]==o&&u!=n)++s;else{if(!o&&s>2){for(;s>138;s-=138)a(32754);s>2&&(a(s>10?s-11<<5|28690:s-3<<5|12305),s=0)}else if(s>3){for(a(o),--s;s>6;s-=6)a(8304);s>2&&(a(s-3<<5|8208),s=0)}for(;s--;)a(o);s=1,o=t[u]}return{c:e.subarray(0,i),n:n}},j=function(t,n){for(var r=0,e=0;e<n.length;++e)r+=t[e]*n[e];return r},G=function(t,n,r){var e=r.length,i=D(n+2);t[i]=e,t[i+1]=e>>8,t[i+2]=255^t[i],t[i+3]=255^t[i+1];for(var o=0;o<e;++o)t[i+o+4]=r[o];return 8*(i+4+e)},$=function(t,n,e,a,u,h,f,c,l,p,v){O(n,v++,e),++u[256];for(var d=q(u,15),g=d.t,x=d.l,k=q(h,15),M=k.t,S=k.l,A=Z(g),D=A.c,C=A.n,T=Z(M),I=T.c,U=T.n,E=new r(19),$=0;$<D.length;++$)++E[31&D[$]];for($=0;$<I.length;++$)++E[31&I[$]];for(var L=q(E,7),B=L.t,H=L.l,N=19;N>4&&!B[s[N-1]];--N);var P,V,Y,J,K=p+5<<3,Q=j(u,m)+j(h,b)+f,R=j(u,g)+j(h,M)+f+14+3*N+j(E,B)+2*E[16]+3*E[17]+7*E[18];if(l>=0&&K<=Q&&K<=R)return G(n,v,t.subarray(l,l+p));if(O(n,v,1+(R<Q)),v+=2,R<Q){P=y(g,x,0),V=g,Y=y(M,S,0),J=M;var W=y(B,H,0);for(O(n,v,C-257),O(n,v+5,U-1),O(n,v+10,N-4),v+=14,$=0;$<N;++$)O(n,v+3*$,B[s[$]]);v+=3*N;for(var X=[D,I],_=0;_<2;++_){var tt=X[_];for($=0;$<tt.length;++$)O(n,v,W[rt=31&tt[$]]),v+=B[rt],rt>15&&(O(n,v,tt[$]>>5&127),v+=tt[$]>>12)}}else P=w,V=m,Y=z,J=b;for($=0;$<c;++$){var nt=a[$];if(nt>255){var rt;F(n,v,P[257+(rt=nt>>18&31)]),v+=V[rt+257],rt>7&&(O(n,v,nt>>23&31),v+=i[rt]);var et=31&nt;F(n,v,Y[et]),v+=J[et],et>3&&(F(n,v,nt>>5&8191),v+=o[et])}else F(n,v,P[nt]),v+=V[nt]}return F(n,v,P[256]),v+V[256]},L=new e([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),B=new n(0),H=function(t,s,a,u,h,c){var l=null==c.z?t.length:c.z,v=new n(u+l+5*(1+Math.ceil(l/7e3))+h),d=v.subarray(u,v.length-h),g=c.l,y=7&(c.r||0),m=c.w||0;if(s){y&&(d[0]=c.r>>3);for(var b=L[s-1],w=b>>13,x=8191&b,z=(1<<a)-1,k=c.p||new r(32768),M=c.h||new r(z+1),S=Math.ceil(a/3),A=2*S,T=function(n){return(t[n]^t[n+1]<<S^t[n+2]<<A)&z},I=new e(25e3),U=new r(288),O=new r(32),F=0,q=0,E=c.i||0,Z=0,j=m;E+2<l;++E){var B=T(E),H=32767&E,N=M[B];if(k[H]=N,M[B]=H,m<=E){var P=l-E;if((F>7e3||Z>24576)&&(P>423||!g)){y=$(t,d,0,I,U,O,q,Z,j,E-j,y),Z=F=q=0,j=E;for(var V=0;V<286;++V)U[V]=0;for(V=0;V<30;++V)O[V]=0}var Y=2,J=0,K=x,Q=H-N&32767;if(P>2&&B==T(E-Q))for(var R=Math.min(w,P)-1,W=Math.min(32767,E),X=Math.min(258,P);Q<=W&&--K&&H!=N;){if(t[E+Y]==t[E+Y-Q]){for(var _=0;_<X&&t[E+_]==t[E+_-Q];++_);if(_>Y){if(Y=_,J=Q,_>R)break;var tt=Math.min(Q,_-2),nt=0;for(V=0;V<tt;++V){var rt=E-Q+V&32767,et=rt-k[rt]&32767;et>nt&&(nt=et,N=rt)}}}Q+=(H=N)-(N=k[H])&32767}if(J){I[Z++]=268435456|f[Y]<<18|p[J];var it=31&f[Y],ot=31&p[J];q+=i[it]+o[ot],++U[257+it],++O[ot],m=E+Y,++F}else I[Z++]=t[E],++U[t[E]]}}for(E=Math.max(E,m);E<l;++E)I[Z++]=t[E],++U[t[E]];y=$(t,d,g,I,U,O,q,Z,j,E-j,y),g||(c.r=7&y|d[y/8|0]<<3,y-=7,c.h=M,c.p=k,c.i=E)}else{var st=Math.max(l,m+g);for(E=m;E<st;E+=65535){var at=E+65535;at>=l&&(d[y/8|0]=g,at=l),y=G(d,y+1,t.subarray(E,at))}c.i=l}return C(v,0,u+D(y)+h)},N=function(){for(var t=new Int32Array(256),n=0;n<256;++n){for(var r=n,e=9;--e;)r=(1&r&&-306674912)^r>>>1;t[n]=r}return t}(),P=function(){var t=-1;return{p:function(n){for(var r=t,e=0;e<n.length;++e)r=N[255&r^n[e]]^r>>>8;t=r},d:function(){return~t}}},V=function(){var t=1,n=0;return{p:function(r){for(var e=t,i=n,o=0|r.length,s=0;s!=o;){for(var a=Math.min(s+2655,o);s<a;++s)i+=e+=r[s];e=(65535&e)+15*(e>>16),i=(65535&i)+15*(i>>16)}t=e,n=i},d:function(){return(255&(t%=65521))<<24|(65280&t)<<8|(255&(n%=65521))<<8|n>>8}}},Y=function(t,r,e,i,o){if(!o&&(o={l:1},r.dictionary)){var s=r.dictionary.subarray(-32768),a=new n(s.length+t.length);a.set(s),a.set(t,s.length),t=a,o.w=s.length}return H(t,null==r.level?6:r.level,null==r.mem?o.l?Math.ceil(1.5*Math.max(8,Math.min(13,Math.log(t.length)))):20:12+r.mem,e,i,o)},J=function(t,n){var r={};for(var e in t)r[e]=t[e];for(var e in n)r[e]=n[e];return r},K=function(t,n,r){for(var e=t(),i=""+t,o=i.slice(i.indexOf("[")+1,i.lastIndexOf("]")).replace(/\s+/g,"").split(","),s=0;s<e.length;++s){var a=e[s],u=o[s];if("function"==typeof a){n+=";"+u+"=";var h=""+a;if(a.prototype)if(-1!=h.indexOf("[native code]")){var f=h.indexOf(" ",8)+1;n+=h.slice(f,h.indexOf("(",f))}else for(var c in n+=h,a.prototype)n+=";"+u+".prototype."+c+"="+a.prototype[c];else n+=h}else r[u]=a}return n},Q=[],R=function(n,r,e,i,o){if(!Q[i]){for(var s="",a={},u=0;u<n.length;++u)s=K(n[u],s,a);Q[i]={c:s,e:a}}var h=J({},Q[i].e);return(0,t.default)(Q[i].c+";$x$="+e+";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];"+r+"}",i,h,o)},W=function(){return[n,r,e,i,o,s,h,l,x,k,v,T,y,M,S,A,D,C,I,U,At,et,it]},X=function(){return[n,r,e,i,o,s,f,p,w,m,z,b,v,L,B,y,O,F,q,E,Z,j,G,$,D,C,H,Y,zt,et]},_=function(){return[lt,dt,ft,P,N]},tt=function(){return[pt,vt]},nt=function(){return[gt,ft,V]},rt=function(){return[yt]},et=function(t){return postMessage(t,[t.buffer])},it=function(t){return t&&{out:t.size&&new n(t.size),dictionary:t.dictionary}},ot=function(t,n,r,e,i,o){var s=R(r,"onmessage=$x$",e,i,function(t,n){s.terminate(),o(t,n)});return s.postMessage([t,n],n.consume?[t.buffer]:[]),function(){s.terminate()}},st=function(t,n,r,e,i,o,s){var a=0,u=R(t,"var s;onmessage=function(e){var m=e.data;Array.isArray(m)?m[0]?(s.push(m[0],m[1]),postMessage([m[0].length])):s.flush(m[1]):(s=$x$(m)).ondata=function(d,f){postMessage([d,f],[d.buffer])}}",e,i,function(t,r){n.ondata||I(5),t?(u.terminate(),n.ondata(t,null,null)):Array.isArray(r)?1==r.length?(n.queuedSize-=r[0],n.ondrain&&n.ondrain(r[0]),3!=a||n.queuedSize||u.terminate()):(r[1]&&(a|=2),n.ondata(t,r[0],r[1])):s(r)});u.postMessage(r),n.queuedSize=0,n.push=function(t,r){n.ondata||I(5),a&&n.ondata(I(4,0,1),null,null),n.queuedSize+=t.length,r&&(a|=1),u.postMessage([t,r],"[object ArrayBuffer]"==Object.prototype.toString.call(t.buffer)?[t.buffer]:[])},n.terminate=function(){u.terminate()},o&&(n.flush=function(t){u.postMessage([0,t])})},at=function(t,n){return t[n]|t[n+1]<<8},ut=function(t,n){return(t[n]|t[n+1]<<8|t[n+2]<<16|t[n+3]<<24)>>>0},ht=function(t,n){return ut(t,n)+4294967296*ut(t,n+4)},ft=function(t,n,r){for(;r;++n)t[n]=r,r>>>=8},ct=function(t,n,r){for(;r;++n)r-=t[n]=r%256,r/=256},lt=function(t,n){var r=n.filename;if(t[0]=31,t[1]=139,t[2]=8,t[8]=n.level<2?4:9==n.level?2:0,t[9]=3,0!=n.mtime&&ft(t,4,Math.floor(new Date(n.mtime||Date.now())/1e3)),r){t[3]=8;for(var e=0;e<=r.length;++e)t[e+10]=r.charCodeAt(e)}},pt=function(t){31==t[0]&&139==t[1]&&8==t[2]||I(6,"invalid gzip data");var n=t[3],r=10;4&n&&(r+=2+(t[10]|t[11]<<8));for(var e=(n>>3&1)+(n>>4&1);e>0;e-=!t[r++]);return r+(2&n)},vt=function(t){var n=t.length;return(t[n-4]|t[n-3]<<8|t[n-2]<<16|t[n-1]<<24)>>>0},dt=function(t){return 10+(t.filename?t.filename.length+1:0)},gt=function(t,n){var r=n.level,e=0==r?0:r<6?1:9==r?3:2;if(t[0]=120,t[1]=e<<6|(n.dictionary&&32),t[1]|=31-(t[0]<<8|t[1])%31,n.dictionary){var i=V();i.p(n.dictionary),ft(t,2,i.d())}},yt=function(t,n){return(8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31)&&I(6,"invalid zlib data"),(t[1]>>5&1)==+!n&&I(6,"invalid zlib data: "+(32&t[1]?"need":"unexpected")+" dictionary"),2+(t[1]>>3&4)};function mt(t,n){return"function"==typeof t&&(n=t,t={}),this.ondata=n,t}var bt=function(){function t(t,r){if("function"==typeof t&&(r=t,t={}),this.ondata=r,this.o=t||{},this.s={l:0,z:0},this.b=new n(98304),this.o.dictionary){var e=this.o.dictionary.subarray(-32768);this.b.set(e),this.s.z=this.s.w=e.length}}return t.prototype.p=function(t,n){this.ondata(Y(t,this.o,0,0,this.s),n)},t.prototype.push=function(t,r){this.ondata||I(5),this.s.l&&I(4);var e=t.length+this.s.z;if(e>this.b.length){if(e>2*this.b.length-32768){var i=new n(-32768&e);i.set(this.b.subarray(0,this.s.z)),this.b=i}var o=this.b.length-this.s.z;this.b.set(t.subarray(0,o),this.s.z),this.s.z=this.b.length,this.p(this.b,!1),this.b.set(this.b.subarray(-32768)),this.b.set(t.subarray(o),32768),this.s.z=t.length-o+32768,this.s.i=32766,this.s.w=32768}else this.b.set(t,this.s.z),this.s.z+=t.length;this.s.l=1&r,(this.s.z>this.s.w+8191||r)&&(this.p(this.b,r||!1),this.s.w=this.s.i,this.s.i-=2),r&&(this.s=this.o={l:1},this.b=B)},t.prototype.flush=function(t){if(this.ondata||I(5),this.s.l&&I(4),this.p(this.b,!1),this.s.w=this.s.i,this.s.i-=2,t){var r=new n(6);r[0]=this.s.r>>3;var e=G(r,1+(7&this.s.r),B);this.s.r=0,this.ondata(r.subarray(0,e>>3),!1)}},t}();_e.Deflate=bt;var wt=function(){return function(t,n){st([X,function(){return[bt]}],this,mt.call(this,t,n),function(t){return new bt(t)},6,1)}}();function xt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X],function(t){return et(zt(t.data[0],t.data[1]))},0,r)}function zt(t,n){return Y(t,n||{},0,0)}_e.AsyncDeflate=wt;var kt=function(){function t(t,r){"function"==typeof t&&(r=t,t={}),this.ondata=r;var e=t&&t.dictionary&&t.dictionary.subarray(-32768);this.s={i:0,b:e?e.length:0},this.o=new n(32768),this.p=new n(0),e&&this.o.set(e)}return t.prototype.e=function(t){if(this.ondata||I(5),this.d&&I(4),this.p.length){if(t.length){var r=new n(this.p.length+t.length);r.set(this.p),r.set(t,this.p.length),this.p=r}}else this.p=t},t.prototype.c=function(t){this.s.i=+(this.d=t||!1);var r=this.s.b,e=U(this.p,this.s,this.o);if(this.ondata(C(e,r,this.s.b),this.d),this.o=new n(e.buffer,e.byteOffset),this.s.b>262144){var i=this.o.subarray(this.s.b-32768,this.s.b);this.o.length>1048575&&(this.o=new n(524288)),this.o.set(i),this.s.b=32768}this.p=C(this.p,this.s.p/8|0),this.s.p&=7},t.prototype.push=function(t,n){this.e(t),this.c(n)},t}();_e.Inflate=kt;var Mt=function(){return function(t,n){st([W,function(){return[kt]}],this,mt.call(this,t,n),function(t){return new kt(t)},7,0)}}();function St(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W],function(t){return et(At(t.data[0],it(t.data[1])))},1,r)}function At(t,n){return U(t,{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncInflate=Mt;var Dt=function(){function t(t,n){this.c=P(),this.l=0,this.v=1,bt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),this.l+=t.length,bt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=Y(t,this.o,this.v&&dt(this.o),n&&8,this.s);this.v&&(lt(r,this.o),this.v=0),n&&(ft(r,r.length-8,this.c.d()),ft(r,r.length-4,this.l)),this.ondata(r,n)},t.prototype.flush=function(t){bt.prototype.flush.call(this,t)},t}();_e.Gzip=Dt,_e.Compress=Dt;var Ct=function(){return function(t,n){st([X,_,function(){return[bt,Dt]}],this,mt.call(this,t,n),function(t){return new Dt(t)},8,1)}}();function Tt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X,_,function(){return[It]}],function(t){return et(It(t.data[0],t.data[1]))},2,r)}function It(t,n){n||(n={});var r=P(),e=t.length;r.p(t);var i=Y(t,n,dt(n),8),o=i.length;return lt(i,n),ft(i,o-8,r.d()),ft(i,o-4,e),i}_e.AsyncGzip=Ct,_e.AsyncCompress=Ct;var Ut=function(){function t(t,n){this.v=1,this.r=0,kt.call(this,t,n)}return t.prototype.push=function(t,r){for(;;){if(kt.prototype.e.call(this,t),this.r+=t.length,this.v){var e=this.p.subarray(this.v-1),i=e.length>3?pt(e):4;if(i>e.length){if(!r)return}else this.v>1&&this.onmember&&this.onmember(this.r-e.length);this.p=e.subarray(i),this.v=0}if(kt.prototype.c.call(this,0),!this.s.f||this.s.l)break;this.v=D(this.s.p)+9,this.s={i:0},this.o=new n(0),t=new n(0)}r&&kt.prototype.c.call(this,r)},t}();_e.Gunzip=Ut;var Ot=function(){return function(t,n){var r=this;st([W,tt,function(){return[kt,Ut]}],this,mt.call(this,t,n),function(t){var n=new Ut(t);return n.onmember=function(t){return postMessage(t)},n},9,0,function(t){return r.onmember&&r.onmember(t)})}}();function Ft(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W,tt,function(){return[qt]}],function(t){return et(qt(t.data[0],t.data[1]))},3,r)}function qt(t,r){var e=pt(t),i=t.length-e-8,o=vt(t);return(i<0||o>1032*i)&&I(6,"invalid gzip data"),U(t.subarray(e,-8),{i:2},r&&r.out||new n(o),r&&r.dictionary)}_e.AsyncGunzip=Ot;var Et=function(){function t(t,n){this.c=V(),this.v=1,bt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),bt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=Y(t,this.o,this.v&&(this.o.dictionary?6:2),n&&4,this.s);this.v&&(gt(r,this.o),this.v=0),n&&ft(r,r.length-4,this.c.d()),this.ondata(r,n)},t.prototype.flush=function(t){bt.prototype.flush.call(this,t)},t}();_e.Zlib=Et;var Zt=function(){return function(t,n){st([X,nt,function(){return[bt,Et]}],this,mt.call(this,t,n),function(t){return new Et(t)},10,1)}}();function jt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X,nt,function(){return[Gt]}],function(t){return et(Gt(t.data[0],t.data[1]))},4,r)}function Gt(t,n){n||(n={});var r=V();r.p(t);var e=Y(t,n,n.dictionary?6:2,4);return gt(e,n),ft(e,e.length-4,r.d()),e}_e.AsyncZlib=Zt;var $t=function(){function t(t,n){kt.call(this,t,n),this.v=t&&t.dictionary?2:1}return t.prototype.push=function(t,n){if(kt.prototype.e.call(this,t),this.v){if(this.p.length<6&&!n)return;this.p=this.p.subarray(yt(this.p,this.v-1)),this.v=0}n&&(this.p.length<4&&I(6,"invalid zlib data"),this.p=this.p.subarray(0,-4)),kt.prototype.c.call(this,n)},t}();_e.Unzlib=$t;var Lt=function(){return function(t,n){st([W,rt,function(){return[kt,$t]}],this,mt.call(this,t,n),function(t){return new $t(t)},11,0)}}();function Bt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W,rt,function(){return[Ht]}],function(t){return et(Ht(t.data[0],it(t.data[1])))},5,r)}function Ht(t,n){return U(t.subarray(yt(t,n&&n.dictionary),-4),{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncUnzlib=Lt;var Nt=function(){function t(t,n){this.o=mt.call(this,t,n)||{},this.G=Ut,this.I=kt,this.Z=$t}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r){t.ondata(n,r)}},t.prototype.push=function(t,r){if(this.ondata||I(5),this.s)this.s.push(t,r);else{if(this.p&&this.p.length){var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length),this.p=e}else this.p=t;(this.p.length>2||r)&&(this.s=31==this.p[0]&&139==this.p[1]&&8==this.p[2]?new this.G(this.o):8!=(15&this.p[0])||this.p[0]>>4>7||(this.p[0]<<8|this.p[1])%31?new this.I(this.o):new this.Z(this.o),this.i(),this.s.push(this.p,r),this.p=null)}},t}();_e.Decompress=Nt;var Pt=function(){function t(t,n){Nt.call(this,t,n),this.queuedSize=0,this.G=Ot,this.I=Mt,this.Z=Lt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r,e){t.ondata(n,r,e)},this.s.ondrain=function(n){t.queuedSize-=n,t.ondrain&&t.ondrain(n)}},t.prototype.push=function(t,n){this.queuedSize+=t.length,Nt.prototype.push.call(this,t,n)},t}();function Vt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),31==t[0]&&139==t[1]&&8==t[2]?Ft(t,n,r):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?St(t,n,r):Bt(t,n,r)}function Yt(t,n){return 31==t[0]&&139==t[1]&&8==t[2]?qt(t,n):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?At(t,n):Ht(t,n)}_e.AsyncDecompress=Pt;var Jt=function(t,r,e,i){for(var o in t){var s=t[o],a=r+o,u=i;Array.isArray(s)&&(u=J(i,s[1]),s=s[0]),ArrayBuffer.isView(s)?e[a]=[s,u]:(e[a+="/"]=[new n(0),u],Jt(s,a,e,i))}},Kt="undefined"!=typeof TextEncoder&&new TextEncoder,Qt="undefined"!=typeof TextDecoder&&new TextDecoder,Rt=0;try{Qt.decode(B,{stream:!0}),Rt=1}catch(t){}var Wt=function(t){for(var n="",r=0;;){var e=t[r++],i=(e>127)+(e>223)+(e>239);if(r+i>t.length)return{s:n,r:C(t,r-1)};i?3==i?(e=((15&e)<<18|(63&t[r++])<<12|(63&t[r++])<<6|63&t[r++])-65536,n+=String.fromCharCode(55296|e>>10,56320|1023&e)):n+=String.fromCharCode(1&i?(31&e)<<6|63&t[r++]:(15&e)<<12|(63&t[r++])<<6|63&t[r++]):n+=String.fromCharCode(e)}},Xt=function(){function t(t){this.ondata=t,Rt?this.t=new TextDecoder:this.p=B}return t.prototype.push=function(t,r){if(this.ondata||I(5),r=!!r,this.t)return this.ondata(this.t.decode(t,{stream:!0}),r),void(r&&(this.t.decode().length&&I(8),this.t=null));this.p||I(4);var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length);var i=Wt(e),o=i.s,s=i.r;r?(s.length&&I(8),this.p=null):this.p=s,this.ondata(o,r)},t}();_e.DecodeUTF8=Xt;var _t=function(){function t(t){this.ondata=t,this.p=""}return t.prototype.push=function(t,n){if(this.ondata||I(5),this.d&&I(4),(t=this.p+t)&&!n){var r=t.length-(55296==(64512&t.charCodeAt(t.length-1)));this.p=t.slice(r),t=t.slice(0,r)}this.ondata(tn(t),this.d=n||!1)},t}();function tn(t,r){if(r){for(var e=new n(t.length),i=0;i<t.length;++i)e[i]=t.charCodeAt(i);return e}if(Kt)return Kt.encode(t);var o=t.length,s=new n(t.length+(t.length>>1)),a=0,u=function(t){s[a++]=t};for(i=0;i<o;++i){if(a+5>s.length){var h=new n(a+8+(o-i<<1));h.set(s),s=h}var f=t.charCodeAt(i);f<128||r?u(f):f<2048?(u(192|f>>6),u(128|63&f)):f>55295&&f<57344?(u(240|(f=65536+((1023&f)<<10)|1023&t.charCodeAt(++i))>>18),u(128|f>>12&63),u(128|f>>6&63),u(128|63&f)):(u(224|f>>12),u(128|f>>6&63),u(128|63&f))}return C(s,0,a)}function nn(t,n){if(n){for(var r="",e=0;e<t.length;e+=16384)r+=String.fromCharCode.apply(null,t.subarray(e,e+16384));return r}if(Qt)return Qt.decode(t);var i=Wt(t),o=i.s;return(r=i.r).length&&I(8),o}_e.EncodeUTF8=_t;var rn=function(t){return 1==t?3:t<6?2:9==t?1:0},en=function(t,n){return n+30+at(t,n+26)+at(t,n+28)},on=function(t,n,r){return n?nn(t):r?r(t):nn(t,!0)},sn=function(t){return new Date(1980+(t>>25),(t>>21&15)-1,t>>16&31,t>>11&31,t>>5&63,(31&t)<<1)},an=function(t,n,r){var e=at(t,n+28),i=at(t,n+30),o=on(t.subarray(n+46,n+46+e),2048&at(t,n+8),r),s=n+46+e,a=un(t,s,i,ut(t,n+20),ut(t,n+24),ut(t,n+42)),u=a[0],h=a[1],f=a[2];return[at(t,n+10),sn(ut(t,n+12)),u,h,o,s+i+at(t,n+32),ut(t,n+38),f]},un=function(t,n,r,e,i,o){var s=4294967295==e,a=4294967295==i,u=4294967295==o,h=n+r;if(s+a+u)for(;n+4<h;n+=4+at(t,n+2))if(1==at(t,n))return[s?ht(t,n+4+8*a):e,a?ht(t,n+4):i,u?ht(t,n+4+8*(a+s)):o,1];return[e,i,o,0]},hn=function(t){var n=0;if(t)for(var r in t)n+=t[r].length+4;return n>65535&&I(9),n},fn=function(t,n,r){return Math.max(t,n,r)>4294967295?r<0?20:28:0},cn=function(t,r,e,i,o,s,a,u){var h=i.length,f=u&&u.length,c=e.extra,l=e.size;c&&c[1]&&I(9),ft(t,r,a>=0?33639248:67324752),r+=4,a>=0&&(t[r++]=20,t[r++]=e.os),t[r]=20,r+=2,t[r++]=e.flag<<1|(s<0&&8),t[r++]=o&&8,t[r++]=e.compression,t[r++]=e.compression>>8;var p=new Date(null==e.mtime?Date.now():e.mtime),v=p.getFullYear()-1980;if((v<0||v>119)&&I(10),ft(t,r,v<<25|p.getMonth()+1<<21|p.getDate()<<16|p.getHours()<<11|p.getMinutes()<<5|p.getSeconds()>>1),r+=4,s>=0){var d=fn(l,s,a);if(d){var g=new n(d-4);c=J(c||{},{1:g}),ct(g,0,l),ct(g,8,s),a>=0&&(ct(g,16,a),a=4294967295),l=s=4294967295}ft(t,r,e.crc),ft(t,r+4,s),ft(t,r+8,l)}for(var y in ft(t,r+12,h),ft(t,r+14,hn(c)),r+=16,a>=0&&(ft(t,r,f),ft(t,r+6,e.attrs),ft(t,r+10,a),r+=14),t.set(i,r),r+=h,c){var m=c[y],b=m.length;ft(t,r,+y),ft(t,r+2,b),t.set(m,r+4),r+=4+b}return f&&(t.set(u,r),r+=f),r},ln=function(t,n){return t>65535||n>4294967295?98:22},pn=function(t,n,r,e,i,o){(e>65535||o>4294967295)&&(ft(t,n,101075792),t[n+4]=44,t[n+12]=t[n+14]=45,ct(t,n+24,e),ct(t,n+32,e),ct(t,n+40,i),ct(t,n+48,o),ft(t,n+56,117853008),ct(t,n+64,n+r),t[n+72]=1,e=65535,i=o=4294967295,n+=76),ft(t,n,101010256),ft(t,n+8,e),ft(t,n+10,e),ft(t,n+12,i),ft(t,n+16,o)},vn=function(){function t(t){this.filename=t,this.c=P(),this.size=0,this.compression=0}return t.prototype.process=function(t,n){this.ondata(null,t,n)},t.prototype.push=function(t,n){this.ondata||I(5),this.c.p(t),this.size+=t.length,n&&(this.crc=this.c.d()),this.process(t,n||!1)},t}();_e.ZipPassThrough=vn;var dn=function(){function t(t,n){var r=this;n||(n={}),vn.call(this,t),this.d=new bt(n,function(t,n){r.ondata(null,t,n)}),this.compression=8,this.flag=rn(n.level)}return t.prototype.process=function(t,n){try{this.d.push(t,n)}catch(t){this.ondata(t,null,null)}},t.prototype.push=function(t,n){vn.prototype.push.call(this,t,n)},t}();_e.ZipDeflate=dn;var gn=function(){function t(t,n){var r=this;n||(n={}),vn.call(this,t),this.d=new wt(n,function(t,n,e){r.ondata(t,n,e)}),this.compression=8,this.flag=rn(n.level),this.terminate=this.d.terminate}return t.prototype.process=function(t,n){this.d.push(t,n)},t.prototype.push=function(t,n){vn.prototype.push.call(this,t,n)},t}();_e.AsyncZipDeflate=gn;var yn=function(){function t(t){this.ondata=t,this.u=[],this.d=1}return t.prototype.add=function(t){var r=this;this.ondata||I(5);try{2&this.d&&I(4+8*(1&this.d));var e=tn(t.filename),i=e.length,o=t.comment,s=o&&tn(o),a=s?s.length:0,u=i!=t.filename.length||s&&o.length!=a,h=i+hn(t.extra)+30;i>65535&&I(11),a>65535&&I(15);var f=new n(h);cn(f,0,t,e,u,-1,-1);var c=[f],l=function(){for(var t=0,n=c;t<n.length;t++)r.ondata(null,n[t],!1);c=[]},p=this.d;this.d=0;var v=this.u.length,d=J(t,{f:e,u:u,o:s,t:function(){t.terminate&&t.terminate()},r:function(){if(l(),p){var t=r.u[v+1];t?Mn(t.r):r.d=1}p=1}}),g=0;t.ondata=function(e,i,o){if(e)r.ondata(e,i,o),r.terminate();else if(g+=i.length,c.push(i),o){var s=Math.max(g,t.size)>4294967295,a=new n(s?24:16);ft(a,0,134695760),ft(a,4,t.crc),ct(a,8,g),ct(a,s?16:12,t.size),c.push(a),d.c=g,d.b=h+g+a.length,d.crc=t.crc,d.size=t.size,p&&d.r(),p=1}else p&&l()},this.u.push(d)}catch(t){this.ondata(t,null,null)}},t.prototype.end=function(){var t=this;2&this.d?this.ondata(I(4+8*(1&this.d),0,1),null,null):(this.d?this.e():this.u.push({r:function(){1&t.d&&(t.u.splice(-1,1),t.e())},t:function(){}}),this.d=3)},t.prototype.e=function(){for(var t=0,r=0,e=0,i=0,o=0,s=this.u;o<s.length;o++)e+=46+(f=s[o]).f.length+hn(f.extra)+fn(f.size,f.c,i)+(f.o?f.o.length:0),i+=f.b;for(var a=new n(e+ln(this.u.length,i)),u=0,h=this.u;u<h.length;u++){var f;t=cn(a,t,f=h[u],f.f,f.u,f.c,r,f.o),r+=f.b}pn(a,t,i,this.u.length,e,r),this.ondata(null,a,!0),this.d=2},t.prototype.terminate=function(){for(var t=0,n=this.u;t<n.length;t++)n[t].t();this.d=2},t}();function mn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=Object.create(null);Jt(t,"",i,r);var o=Object.keys(i),s=o.length,a=0,u=0,h=s,f=Array(s),c=[],l=function(){for(var t=0;t<c.length;++t)c[t]()},p=function(t,n){Mn(function(){e(t,n)})};Mn(function(){p=e});var v=function(){for(var t=new n(u+ln(h,a)),r=a,e=u-a,i=0;i<h;++i){var o=f[i];try{t.set(o.c,cn(t,o.o,o,o.f,o.u,o.c.length,-1)),a=cn(t,a,o,o.f,o.u,o.c.length,o.o,o.m)}catch(t){return p(t,null)}}pn(t,a,0,f.length,e,r),p(null,t)};s||v();for(var d,g=function(t){var n=o[t],r=i[n],e=r[0],g=r[1],y=P(),m=e.length;y.p(e);var b,w=tn(n),x=w.length,z=g.comment,k=z&&tn(z),M=k?k.length:0,S=0==g.level?0:8,A=function(r,e){if(r)t=h,l(),p(r,null);else{var i=e.length;f[t]=J(g,{size:m,crc:y.d(),c:e,f:w,m:k,u:x!=n.length||k&&z.length!=M,o:a,compression:S});var o=30+x+b+fn(m,i,-1)+i;u+=o+46+x+b+fn(m,i,a)+M,a+=o,--s||v()}};try{b=hn(g.extra),x>65535&&I(11),M>65535&&I(15),S?m<16e4?Mn(function(){try{A(null,zt(e,g))}catch(t){A(t,null)}}):c.push(xt(e,g,A)):A(null,e)}catch(t){A(t,null)}d=t},y=0;y<h;++y)g(y),y=d;return l}function bn(t,r){r||(r={});var e=Object.create(null),i=[];Jt(t,"",e,r);var o=0,s=0;for(var a in e){var u=e[a],h=u[0],f=u[1],c=0==f.level?0:8,l=(S=tn(a)).length,p=f.comment,v=p&&tn(p),d=v?v.length:0,g=hn(f.extra);l>65535&&I(11),d>65535&&I(15);var y=c?zt(h,f):h,m=y.length,b=P();b.p(h),i.push(J(f,{size:h.length,crc:b.d(),c:y,f:S,m:v,u:l!=a.length||v&&p.length!=d,o:o,compression:c}));var w=30+l+g+fn(h.length,m,-1)+m;s+=w+46+l+g+fn(h.length,m,o)+d,o+=w}for(var x=new n(s+ln(i.length,o)),z=o,k=s-o,M=0;M<i.length;++M){var S;x.set((S=i[M]).c,cn(x,S.o,S,S.f,S.u,S.c.length,-1)),o=cn(x,o,S,S.f,S.u,S.c.length,S.o,S.m)}return pn(x,o,0,i.length,k,z),x}_e.Zip=yn;var wn=function(){function t(){}return t.prototype.push=function(t,n){this.ondata(null,t,n)},t.compression=0,t}();_e.UnzipPassThrough=wn;var xn=function(){function t(){var t=this;this.i=new kt(function(n,r){t.ondata(null,n,r)})}return t.prototype.push=function(t,n){try{this.i.push(t,n)}catch(t){this.ondata(t,null,null)}},t.compression=8,t}();_e.UnzipInflate=xn;var zn=function(){function t(t,n){var r=this;n<32e4?this.i=new kt(function(t,n){r.ondata(null,t,n)}):(this.i=new Mt(function(t,n,e){r.ondata(t,n,e)}),this.terminate=this.i.terminate)}return t.prototype.push=function(t,n){this.i.terminate&&(t=C(t,0));try{this.i.push(t,n)}catch(t){this.ondata(t,null,null)}},t.compression=8,t}();_e.AsyncUnzipInflate=zn;var kn=function(){function t(t){this.onfile=t,this.k=[[]],this.o={0:wn},this.c=0,this.p=B}return t.prototype.push=function(t,r){var e=this;for(this.onfile||I(5),this.p||I(4);;)if(this.c>0){var i=Math.min(this.c,t.length),o=t.subarray(0,i);if(this.c-=i,this.d?this.d.push(o,!this.c):this.k[0].push(o),!(t=t.subarray(i)).length)break}else{var s=0,a=0,u=void 0,h=void 0;this.p.length?t.length?((h=new n(this.p.length+t.length)).set(this.p),h.set(t,this.p.length)):h=this.p:h=t;for(var f=h.length,c=this.c,l=c&&this.d,p=function(){var t=ut(h,a);if(67324752==t){s=1,u=a,v.d=null,v.c=0;var n=at(h,a+6),r=at(h,a+8),i=2048&n,o=8&n,l=at(h,a+26),p=at(h,a+28);if(f>a+30+l+p){var d=[];v.k[1]=v.k[0],v.k[0]=d,s=2;var g,y=sn(ut(h,a+10)),m=ut(h,a+18),b=ut(h,a+22),w=on(h.subarray(a+30,a+=30+l),i,v.filenameDecoder),x=un(h,a,p,m,b,0),z=x[0],k=x[1];o&&(z=-1-x[3]),a+=p,v.c=z;var M={name:w,compression:r,mtime:y,start:function(){if(M.ondata||I(5),z){var t=e.o[r];t||M.ondata(I(14,"unknown compression type "+r,1),null,null),(g=z<0?new t(w):new t(w,z,k)).ondata=function(t,n,r){M.ondata(t,n,r)};for(var n=0,i=d;n<i.length;n++)g.push(i[n],!1);e.k[0]==d&&e.c?e.d=g:g.push(B,!0)}else M.ondata(null,B,!0)},terminate:function(){g&&g.terminate&&g.terminate()}};z>=0&&(M.size=z,M.originalSize=k),v.onfile(M)}return"break"}if(c){if(134695760==t)return u=a+=12+(-2==c&&8),s=3,v.c=0,"break";if(33639248==t)return u=a,s=3,v.c=0,"break"}},v=this;a<f-4&&"break"!==p();++a);if(this.p=B,c<0){var d=h.subarray(0,s?u-12-(-2==c&&8)-(134695760==ut(h,u-16)&&4):a);l?l.push(d,!!s):this.k[+(2==s)].push(d)}if(t=h.subarray(a),s<2){this.p=t;break}}r&&(this.c&&I(13),this.p=null)},t.prototype.register=function(t){this.o[t.compression]=t},t}();_e.Unzip=kn;var Mn="function"==typeof queueMicrotask?queueMicrotask:"function"==typeof setTimeout?setTimeout:function(t){t()};function Sn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=[],o=function(){for(var t=0;t<i.length;++t)i[t]()},s=Object.create(null),a=function(t,n){Mn(function(){e(t,n)})};Mn(function(){a=e});for(var u=t.length,h=u-22;101010256!=ut(t,h);--h)if(h<0||u-h>65558)return a(I(13,0,1),null),o;var f=at(t,h+8),c=ut(t,h+16);if(117853008==ut(t,h-20)){var l=ht(t,h-12);101075792==ut(t,l)&&(f=ut(t,l+32),c=ht(t,l+48))}if(f)for(var p,v=f,d=r&&r.filter,g=r&&r.filenameDecoder,y=function(r){var e,h=function(t,n){t?(r=v,o(),a(t,null)):(n&&(s[e]=n),--f||a(null,s))};try{var l=an(t,c,g),y=l[0],m=l[1],b=l[2],w=l[3],x=l[4],z=l[5],k=l[6],M=en(t,l[7]);e=x,((c=z)>u||M+b>u||8==y&&w>1032*b)&&I(13),!d||d({name:e,compression:y,mtime:m,attrs:k,size:b,originalSize:w})?y?8==y?w<524288||b>.8*w?Mn(function(){try{h(null,At(t.subarray(M,M+b),{out:new n(w)}))}catch(t){h(t,null)}}):i.push(St(C(t,M,M+b),{size:w,consume:!0},h)):I(14,"unknown compression type "+y):h(null,C(t,M,M+b)):h(null,null)}catch(t){h(t,null)}p=r},m=0;m<v;++m)y(m),m=p;else a(null,s);return o}function An(t,r){for(var e=Object.create(null),i=t.length,o=i-22;101010256!=ut(t,o);--o)(o<0||i-o>65558)&&I(13);var s=at(t,o+8),a=ut(t,o+16);if(117853008==ut(t,o-20)){var u=ht(t,o-12);101075792==ut(t,u)&&(s=ut(t,u+32),a=ht(t,u+48))}if(!s)return e;for(var h=r&&r.filter,f=r&&r.filenameDecoder,c=0;c<s;++c){var l=an(t,a,f),p=l[0],v=l[1],d=l[2],g=l[3],y=l[4],m=l[5],b=l[6],w=en(t,l[7]);((a=m)>i||w+d>i||8==p&&g>1032*d)&&I(13),h&&!h({name:y,compression:p,mtime:v,attrs:b,size:d,originalSize:g})||(p?8==p?e[y]=At(t.subarray(w,w+d),{out:new n(g)}):I(14,"unknown compression type "+p):e[y]=C(t,w,w+d))}return e}return _e});;
+/* Iconos: lucide-static v1.91.0 - ISC, https://lucide.dev/license */
 const templateActions=new Map([
  ["change\tingest([...this.files]);this.value=''",function(event){ingest([...this.files]);this.value=''}],
  ["click\tel('uploads').click()",function(event){el('uploads').click()}],
@@ -5288,7 +5043,7 @@ const templateActions=new Map([
  ["click\tbreathe()",function(event){breathe()}],
  ["submit\tpark(event)",function(event){park(event)}],
  ["input\tthis.setCustomValidity('');s.idea=this.value;save()",function(event){this.setCustomValidity('');s.idea=this.value;save()}],
- ["input\tgain.gain.value=s.volume=Number(this.value);save()",function(event){gain.gain.value=s.volume=Number(this.value);save()}],
+ ["input\tgain.gain.value=s.volume=Number(this.value);save()",function(event){if(gain)gain.gain.value=s.volume=Number(this.value);save()}],
  ["click\tel(s.active.rest?'relax':'task').scrollIntoView()",function(event){el(s.active.rest?'relax':'task').scrollIntoView()}],
  ["click\tpause()",function(event){pause()}],
  ["click\trestartClock()",function(event){restartClock()}],
@@ -5351,7 +5106,6 @@ const actionPatterns=[
  [/^sector=(\d+);dirAll=false;filterDir\(\)$/,n=>{if(groupNames[n]){sector=n;dirAll=false;filterDir()}}],
  [/^dirAll=(true|false);filterDir\(\)$/,(_,value)=>{dirAll=value==='true';filterDir()}],
  [/^rate\((\d+)\)$/,n=>{if(n<=3)rate(n)}],
- [/^s\.seen\?\?=\{\};s\.seen\['(\w+)'\]=true;save\(\);this\.parentNode\.remove\(\)$/,(_,key,node)=>{if(['0','1','2','3','7','practice'].includes(key)){s.seen??={};s.seen[key]=true;save();node.parentNode.remove()}}],
  [/^switchKind\((\d+)\)$/,n=>{if(n<=3)switchKind(n)}],
  [/^chooseReading\((\d+)\)$/,n=>{if(s.materials?.[n])chooseReading(n)}],
  [/^removeReading\((\d+)\)$/,n=>{if(s.materials?.[n])removeReading(n)}],
@@ -5371,25 +5125,48 @@ function actionFor(event,code){
  }
  return null
 }
-function templateFragment(html){
- const template=document.createElement('template')
- template.innerHTML=String(html)
- for(const node of template.content.querySelectorAll('*')){
-  const tag=node.localName.toLowerCase()
-  if(!markupTags.has(tag)){node.remove();continue}
-  for(const attr of [...node.attributes]){
-   const name=attr.name.toLowerCase()
-   if(/^data-on/.test(name)){if(!actionFor(name.slice(7),attr.value))node.removeAttributeNode(attr);continue}
-   if(!markupAttrs.has(name)&&!name.startsWith('aria-')&&!name.startsWith('data-')){node.removeAttributeNode(attr);continue}
-   if(name==='href'&&!(tag==='use'&&/^#[\w-]+$/.test(attr.value))&&!(tag==='a'&&(attr.value==='#'||secureExternalURL(attr.value)!=='#')))node.removeAttributeNode(attr)
-   if(name==='style'&&/url\s*\(|expression\s*\(|@import|\\/i.test(attr.value))node.removeAttributeNode(attr)
+const svgNamespace='http://www.w3.org/2000/svg'
+const voidTags=new Set(['br','hr','input'])
+const entities=new Map([['&amp;','&'],['&lt;','<'],['&gt;','>'],['&quot;','"'],['&#39;',"'"],['&#96;',String.fromCharCode(96)]])
+const decodeText=value=>value.replace(/&(?:amp|lt|gt|quot|#39|#96);/g,entity=>entities.get(entity))
+
+// Sintaxis interna de las vistas. Los valores variables pasan por esc antes de
+// construir la vista y se decodifican una sola vez al crear texto o atributos.
+function templateFragment(source){
+ const fragment=document.createDocumentFragment()
+ const parents=[fragment]
+ const tokens=/<!--[\s\S]*?-->|<\/?[a-z][\w-]*(?=[\s/>])(?:[^"'<>]|"[^"]*"|'[^']*')*>|[^<]+|</gi
+ for(const [token] of source.matchAll(tokens)){
+  if(token.startsWith('<!--'))continue
+  const heading=/^<(\/?)([a-z][\w-]*)/i.exec(token)
+  if(!heading){parents.at(-1).append(document.createTextNode(decodeText(token)));continue}
+  const tag=heading[2].toLowerCase()
+  if(!markupTags.has(tag))continue
+  if(heading[1]){
+   if(parents.at(-1).localName===tag)parents.pop()
+   continue
+  }
+  const parent=parents.at(-1)
+  const svg=tag==='svg'||parent.namespaceURI===svgNamespace
+  const node=svg?document.createElementNS(svgNamespace,tag):document.createElement(tag)
+  const attrs=/\s+([a-z][\w-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/gi
+  for(const [,spelling,doubleQuoted,singleQuoted,bare] of token.slice(heading[0].length,-1).matchAll(attrs)){
+   const name=spelling.toLowerCase()
+   const value=decodeText(doubleQuoted??singleQuoted??bare??'')
+   if(/^data-on/.test(name)&&!actionFor(name.slice(7),value))continue
+   if(!markupAttrs.has(name)&&!name.startsWith('aria-')&&!name.startsWith('data-'))continue
+   if(name==='href'&&!(tag==='use'&&/^#[\w-]+$/.test(value))&&!(tag==='a'&&(value==='#'||secureExternalURL(value)!=='#')))continue
+   if(name==='style'&&/url\s*\(|expression\s*\(|@import|\\/i.test(value))continue
+   node.setAttribute(svg?spelling:name,value)
   }
   if(tag==='a'&&node.target==='_blank'){node.rel='noopener noreferrer';node.referrerPolicy='no-referrer'}
+  parent.append(node)
+  if(!voidTags.has(tag)&&!token.endsWith('/>'))parents.push(node)
  }
- return template.content
+ return fragment
 }
-function markup(node){return {set html(value){node.replaceChildren(templateFragment(value))}}}
-function insertMarkup(node,where,source){const fragment=templateFragment(source);if(where==='afterbegin')node.prepend(fragment);else node.append(fragment)}
+function markup(node){return {set html(value){node?.replaceChildren(templateFragment(value))}}}
+function insertMarkup(node,where,source){if(!node)return;const fragment=templateFragment(source);if(where==='afterbegin')node.prepend(fragment);else node.append(fragment)}
 for(const event of ['click','input','change','submit'])document.addEventListener(event,e=>{
  const attr='data-on'+event,node=e.target.closest?.('['+attr+']')
  if(!node)return
@@ -5414,8 +5191,8 @@ function loadReaders(kind){
 let studyDraft=null,readerJob,pdfEngine,exampleDraft=false
 const binaries=[]
 function asset(i,prefix=''){return binaries[i]??=URL.createObjectURL(new Blob([prefix,Uint8Array.from(atob(i<2?globalThis.despegaPdfAssets[i]:globalThis.despegaOcrAssets[i-2]),c=>c.charCodeAt(0))],{type:i===5?'application/octet-stream':'text/javascript'}))}
-function desk(){return '<div class="drop" id="dropbox"><p>PDF, Word, PowerPoint, texto o imagen</p><input hidden multiple id="uploads" type="file" accept=".pdf,.docx,.pptx,.txt,.md,.jpg,.jpeg,.png,.webp" data-onchange="ingest([...this.files]);this.value=\'\'"><button class="primary" data-onclick="el(\'uploads\').click()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-upload" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> </svg>  Subir archivo</button> <button class="soft" data-onclick="el(\'shot\').click()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-camera" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" /> </svg>  Foto</button><input hidden id="shot" type="file" capture="environment" accept="image/*" data-onchange="ingest([...this.files]);this.value=\'\'"><details><summary>Páginas y límites</summary><label for="firstPg">Leer PDF desde la página</label><input type="number" id="firstPg" min="1" value="1"><label for="nPg">Cantidad de páginas (1 a 10)</label><input type="number" id="nPg" min="1" max="10" value="10"><label><input style="width:auto" type="checkbox" id="forceOCR"> Leer como imagen aunque tenga texto</label><p>Hasta 40 MB por PDF, 12 MB por imagen o documento y 1 MB de texto. Divide archivos mayores por capítulos. Para manuscritos, verifica cada palabra.</p></details><div role="status" id="logFiles"></div><button hidden id="cancelRead" data-onclick="readerJob.stop=true;this.textContent=\'Terminando la página…\'">Detener lectura</button></div>'}
-function coach(){return '<div class="study"><div class="spread"><small id="chars"></small><button data-onclick="wipeDesk()">Limpiar texto</button></div><label hidden id="batchLabel" for="batch">Elige las ideas para practicar</label><select hidden id="batch" data-onchange="el(\'preview\').replaceChildren()"></select><details id="askPanel"><summary><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-sparkles" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /> </svg>  Buscar una respuesta en mis apuntes</summary><label for="askNotes">¿Qué quieres entender?</label><input id="askNotes" maxlength="350" placeholder="¿Qué distingue una entrevista estructurada de una semiestructurada?"><div class="row wrap"><button class="soft" data-onclick="consult(false)">Buscar en mis notas</button>'+(aiLocal?'<button class="soft" data-onclick="consult(true)">Preguntar a la IA local</button>':'')+'</div><small>'+(aiLocal?'La IA local recibe tu pregunta y hasta tres fragmentos y los envía a Ollama en tu equipo. No se envían a Despega. Comprueba su respuesta.':'Si aún no tienes apuntes, puedes buscar fuentes académicas abajo.')+'</small><div role="status" id="answerNotes"></div></details><details id="sourcesPanel"><summary><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg>  Investigar en la web</summary><label for="webTerm">Escribe solo lo que quieras compartir con el buscador</label><input id="webTerm" maxlength="300" placeholder="&quot;células procariotas&quot; site:edu.co"><div class="row wrap"><button class="soft" data-onclick="browseNotes(false)">Google ↗</button><button class="soft" data-onclick="browseNotes(true)">Google Académico ↗</button></div><p>Usa comillas para una frase exacta, site:edu.co para universidades colombianas o filetype:pdf para documentos. Revisa autor, fecha y referencias. Contrasta con otra fuente y anota de dónde salió cada idea.</p></details></div>'}
+function desk(){return '<div class="drop" id="dropbox"><p>PDF, Word, PowerPoint, texto o imagen</p><input hidden multiple id="uploads" type="file" accept=".pdf,.docx,.pptx,.txt,.md,.jpg,.jpeg,.png,.webp" data-onchange="ingest([...this.files]);this.value=\'\'"><button class="primary" data-onclick="el(\'uploads\').click()"><svg aria-hidden="true" class="lucide lucide-upload" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> </svg>  Subir archivo</button> <button class="soft" data-onclick="el(\'shot\').click()"><svg aria-hidden="true" class="lucide lucide-camera" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" /> </svg>  Foto</button><input hidden id="shot" type="file" capture="environment" accept="image/*" data-onchange="ingest([...this.files]);this.value=\'\'"><details><summary>Páginas y límites</summary><label for="firstPg">Leer PDF desde la página</label><input type="number" id="firstPg" min="1" value="1"><label for="nPg">Cantidad de páginas (1 a 10)</label><input type="number" id="nPg" min="1" max="10" value="10"><label><input style="width:auto" type="checkbox" id="forceOCR"> Leer como imagen aunque tenga texto</label><p>Hasta 40 MB por PDF, 12 MB por imagen o documento y 1 MB de texto. Divide archivos mayores por capítulos. Para manuscritos, verifica cada palabra.</p></details><div role="status" id="logFiles"></div><button hidden id="cancelRead" data-onclick="readerJob.stop=true;this.textContent=\'Terminando la página…\'">Detener lectura</button></div>'}
+function coach(){return '<div class="study"><div class="spread"><small id="chars"></small><button data-onclick="wipeDesk()">Limpiar texto</button></div><label hidden id="batchLabel" for="batch">Elige las ideas para practicar</label><select hidden id="batch" data-onchange="el(\'preview\').replaceChildren()"></select><details id="askPanel"><summary><svg aria-hidden="true" class="lucide lucide-sparkles" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /> </svg>  Buscar una respuesta en mis apuntes</summary><label for="askNotes">¿Qué quieres entender?</label><input id="askNotes" maxlength="350" placeholder="¿Qué distingue una entrevista estructurada de una semiestructurada?"><div class="row wrap"><button class="soft" data-onclick="consult(false)">Buscar en mis notas</button>'+(aiLocal?'<button class="soft" data-onclick="consult(true)">Preguntar a la IA local</button>':'')+'</div><small>'+(aiLocal?'La IA local recibe tu pregunta y hasta tres fragmentos y los envía a Ollama en tu equipo. No se envían a Despega. Comprueba su respuesta.':'Si aún no tienes apuntes, puedes buscar fuentes académicas abajo.')+'</small><div role="status" id="answerNotes"></div></details><details id="sourcesPanel"><summary><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg>  Investigar en la web</summary><label for="webTerm">Escribe solo lo que quieras compartir con el buscador</label><input id="webTerm" maxlength="300" placeholder="&quot;células procariotas&quot; site:edu.co"><div class="row wrap"><button class="soft" data-onclick="browseNotes(false)">Google ↗</button><button class="soft" data-onclick="browseNotes(true)">Google Académico ↗</button></div><p>Usa comillas para una frase exacta, site:edu.co para universidades colombianas o filetype:pdf para documentos. Revisa autor, fecha y referencias. Contrasta con otra fuente y anota de dónde salió cada idea.</p></details></div>'}
 function rememberDesk(){
  draftQuestion=el('askNotes')?.value||''
  if(readerJob)readerJob.stop=true
@@ -5590,6 +5367,7 @@ function readState(){
  }else delete v.block
  return v
 }
+const temporaryStorageMessage='Guardado temporal. Este navegador conserva los cambios en esta pestaña. Descarga tu registro antes de cerrarla.'
 let storageMode='memory'
 function flagStorageConflict(){
  storageConflict=true;storageMode='memory'
@@ -5602,11 +5380,15 @@ function canWrite(){
   if(localStorage.getItem(key)!==expectedData||localStorage.getItem(sharedKey)!==expectedMode){
    flagStorageConflict();return false
   }
- }catch{}
+ }catch{
+  writerMode='session'
+  el('warn').textContent=temporaryStorageMessage
+ }
  return true
 }
 window.addEventListener('storage',event=>{
- if(writerMode==='exclusive'&&(event.key===key||event.key===sharedKey||event.key===null)&&event.storageArea===localStorage)flagStorageConflict()
+ if(writerMode!=='exclusive'||![key,sharedKey,null].includes(event.key))return
+ try{if(event.storageArea===localStorage)flagStorageConflict()}catch{}
 })
 function save(){
  if(!canWrite())return false
@@ -5649,7 +5431,7 @@ function clearOwnStorage(){
 function resetDemo(){return wipeAllData()}
 const due=q=>s.cards[q.id]?+new Date(s.cards[q.id].due):q.scheduled||0,isRetry=q=>!!s.retry?.includes(q.id),isDue=q=>!!s.cards[q.id]&&due(q)<=Date.now(),isNew=q=>!s.cards[q.id]&&(!q.scheduled||q.scheduled<=Date.now()),ready=()=>all.filter(q=>isRetry(q)||isDue(q)||isNew(q)).sort((a,b)=>(isRetry(a)?0:isDue(a)?1:2)-(isRetry(b)?0:isDue(b)?1:2)||due(a)-due(b)),readyDue=()=>ready().filter(q=>isRetry(q)||isDue(q)),readyNew=()=>ready().filter(q=>isNew(q)&&!isRetry(q)),amount=i=>lists[i].filter(q=>s.cards[q.id]).length,bar=(v,max,label)=>`<div class="line" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${max||0}" aria-valuenow="${Math.min(v,max||0)}" aria-valuetext="${v} de ${max}"><div aria-hidden="true" style="width:${max?v*100/max:0}%"></div></div>`
 function go(n){if(view===1&&n!==1)pauseStudyClock();selectTips(n);view=n; if(el('raw'))rememberDesk();if(n!==1)stopSound();if(!firstRender)save()
-markup(document.querySelector('nav')).html=['<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-house" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> </svg>  Inicio','<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-timer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /> </svg>  Focus','<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-layers" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /> </svg>  Repaso','<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-chart-no-axes-column" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 21v-6" /> <path d="M12 21V3" /> <path d="M19 21V9" /> </svg>  Avance','<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg>  Estudiar'].map((t,i)=>({t,i})).sort((a,b)=>[0,2,3,4,1][a.i]-[0,2,3,4,1][b.i]).map(({t,i})=>`<button data-onclick="go(${i===4?7:i})" ${(i===4?7:i)===(n===8?(game?.back===2?2:0):n===10?7:n)?'class="on" aria-current="page"':''}>${t}</button>`).join('')
+markup(document.querySelector('nav')).html=['<svg aria-hidden="true" class="lucide lucide-house" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> </svg>  Inicio','<svg aria-hidden="true" class="lucide lucide-timer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /> </svg>  Focus','<svg aria-hidden="true" class="lucide lucide-layers" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /> </svg>  Repaso','<svg aria-hidden="true" class="lucide lucide-chart-no-axes-column" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 21v-6" /> <path d="M12 21V3" /> <path d="M19 21V9" /> </svg>  Avance','<svg aria-hidden="true" class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg>  Estudiar'].map((t,i)=>({t,i})).sort((a,b)=>[0,2,3,4,1][a.i]-[0,2,3,4,1][b.i]).map(({t,i})=>`<button data-onclick="go(${i===4?7:i})" ${(i===4?7:i)===(n===8?(game?.back===2?2:0):n===10?7:n)?'class="on" aria-current="page"':''}>${t}</button>`).join('')
 markup(main).html=[dashboard,focusPage,review,progress,setup,finish,breathing,creator,gamePage,assistance,readingPage,orientation][n]();if(n===7)bindDesk();syncClock();markExternalLinks();focusHeading();scrollTo(0,0)}
 function focusHeading(){if(firstRender){firstRender=false;return}let seen=h=>!h.closest('[hidden]')&&h.getClientRects().length>0&&getComputedStyle(h).visibility!=='hidden',h=[...main.querySelectorAll('h1')].find(seen)||[...main.querySelectorAll('h2')].find(seen);if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true})}catch{h.focus()}}else try{main.focus({preventScroll:true})}catch{main.focus()}}
 function markExternalLinks(root=document){root.querySelectorAll('a[target="_blank"]').forEach(a=>{if(a.querySelector('.newTabNote'))return;insertMarkup(a,'beforeend','<span class="sr-only newTabNote"> (abre en una pestaña nueva)</span>')})}
@@ -5681,7 +5463,7 @@ function paintPrivacy(){
  let d=el('privacy');if(!d)return
  const current=d.contains(document.activeElement)?document.activeElement.getAttribute('data-onclick'):null
  let cards=Object.keys(s.cards||{}).length,notes=(s.notes||[]).length,sessions=(s.history||[]).length,routes=(s.routes||[]).length
- markup(d).html=`<div class="dirHead"><div class="spread"><span class="tag">Privacidad · Datos locales</span><button class="icon soft" aria-label="Cerrar privacidad" data-onclick="el('privacy').close()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button></div><h2 id="privacyTitle">Tus datos y este navegador</h2></div>
+ markup(d).html=`<div class="dirHead"><div class="spread"><span class="tag">Privacidad · Datos locales</span><button class="icon soft" aria-label="Cerrar privacidad" data-onclick="el('privacy').close()"><svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button></div><h2 id="privacyTitle">Tus datos y este navegador</h2></div>
  <div class="dirBody privacyBody">
  <p><strong>No hay cuenta ni servidor remoto de Despega.</strong> Lo que escribes se guarda en el almacenamiento de este navegador. Si compartes el equipo, otra persona que abra este navegador podría verlo.</p>
  <div class="note"><strong>En esta copia:</strong> ${cards} ${cards===1?'reto valorado':'retos valorados'} · ${sessions} ${sessions===1?'sesión cerrada':'sesiones cerradas'} · ${notes} ${notes===1?'idea':'ideas'} · ${routes} ${routes===1?'materia':'materias'}. <button class="soft" data-onclick="exportData()">Descargar copia</button></div>
@@ -5736,6 +5518,8 @@ function importMsg(t){const n=el('importMsg');if(n){n.hidden=false;n.textContent
 function handleImportFile(input){handleImport(input?.files?.[0]);if(input)input.value=''}
 async function handleImport(file){
  if(!file)return
+ for(let i=0;writerMode==='starting'&&i<30;i++)await new Promise(r=>setTimeout(r,100))
+ if(writerMode==='blocked')return importMsg('Despega ya está guardando en otra pestaña. Ciérrala e inténtalo de nuevo.')
  if(!['exclusive','session'].includes(writerMode))return importMsg('Este navegador bloqueó el guardado: no se puede importar en este momento.')
  if(file.size>5*1024*1024)return importMsg('Ese archivo supera los 5 MB. Exporta la copia de nuevo desde Despega.')
  let data;try{data=JSON.parse(await file.text())}catch{return importMsg('No se pudo leer el archivo. Debe ser un JSON exportado desde Despega.')}
@@ -5761,11 +5545,11 @@ const bio=[
 const sourceLink='<a href="https://openstax.org/books/microbiology/pages/1-3-types-of-microorganisms" target="_blank" rel="noopener noreferrer">Consultar OpenStax · Microbiology 1.3 ↗</a>'
 function migrate(){if(!s.bioVersion){for(let h of [...s.history,s.active])if(h&&h.i>=2)h.i++;s.bioVersion=1}}
 const paths=[
-['<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-backpack" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /> <path d="M8 10h8" /> <path d="M8 18h8" /> <path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6" /> <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /> </svg> ','Transporte, alimentación o conexión','Apoyos para estudiar','Consulta a Bienestar o al área de apoyos de tu sede. Pregunta por alternativas de alimentación, transporte, acceso a internet o préstamo de equipos.','¿Qué apoyos tienen en mi sede, qué requisitos piden y cuándo puedo solicitarlos?','Antes de ir, confirma el plazo y el canal de solicitud.'],
-['<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-heart" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /> </svg> ','Salud y bienestar personal','Orientación de bienestar','Busca el servicio de salud o Bienestar de tu institución. Puedes empezar preguntando por el canal de atención sin explicar aquí tu situación.','¿Cómo puedo pedir una orientación privada y qué horarios hay en mi sede o en línea?','Esta guía no atiende urgencias. Si existe peligro inmediato, busca ayuda de emergencia en tu localidad.'],
-['<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg> ','Una materia o un parcial','Apoyo académico','Identifica un paso que te cuesta y llévalo a una monitoría, tutoría o grupo de estudio. En Avance puedes revisar tu intento y descargar tus preguntas.','¿Podemos revisar un ejemplo y luego comprobar si puedo resolver otro por mi cuenta?','Después de la tutoría, intenta un ejercicio nuevo sin mirar la solución.'],
-['<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-users" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /> </svg> ','Integración, accesibilidad o convivencia','Participación e inclusión','Pregunta a Bienestar o al área de inclusión por ajustes de acceso, redes de pares y canales de convivencia. No necesitas escribir información personal aquí.','¿Con quién puedo hablar en privado sobre una barrera para participar en clase y cómo solicito apoyo?','Si prefieres otra modalidad, pregunta por atención virtual, presencial o un formato accesible.'],
-['<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-compass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> </svg> ','Mi carrera y mi futuro','Orientación socioocupacional','Piensa en una actividad de tu programa que disfrutas y otra que te genera dudas. Pregunta a orientación o coordinación por una conversación con un tutor o egresado.','¿En qué trabajos se aplica lo que estudio y qué experiencia corta me ayudaría a explorarlos?','Antes de hacer cambios de programa, confirma los pasos y las condiciones con tu institución y Atenea.']]
+['<svg aria-hidden="true" class="lucide lucide-backpack" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /> <path d="M8 10h8" /> <path d="M8 18h8" /> <path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6" /> <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /> </svg> ','Transporte, alimentación o conexión','Apoyos para estudiar','Consulta a Bienestar o al área de apoyos de tu sede. Pregunta por alternativas de alimentación, transporte, acceso a internet o préstamo de equipos.','¿Qué apoyos tienen en mi sede, qué requisitos piden y cuándo puedo solicitarlos?','Antes de ir, confirma el plazo y el canal de solicitud.'],
+['<svg aria-hidden="true" class="lucide lucide-heart" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /> </svg> ','Salud y bienestar personal','Orientación de bienestar','Busca el servicio de salud o Bienestar de tu institución. Puedes empezar preguntando por el canal de atención sin explicar aquí tu situación.','¿Cómo puedo pedir una orientación privada y qué horarios hay en mi sede o en línea?','Esta guía no atiende urgencias. Si existe peligro inmediato, busca ayuda de emergencia en tu localidad.'],
+['<svg aria-hidden="true" class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg> ','Una materia o un parcial','Apoyo académico','Identifica un paso que te cuesta y llévalo a una monitoría, tutoría o grupo de estudio. En Avance puedes revisar tu intento y descargar tus preguntas.','¿Podemos revisar un ejemplo y luego comprobar si puedo resolver otro por mi cuenta?','Después de la tutoría, intenta un ejercicio nuevo sin mirar la solución.'],
+['<svg aria-hidden="true" class="lucide lucide-users" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /> </svg> ','Integración, accesibilidad o convivencia','Participación e inclusión','Pregunta a Bienestar o al área de inclusión por ajustes de acceso, redes de pares y canales de convivencia. No necesitas escribir información personal aquí.','¿Con quién puedo hablar en privado sobre una barrera para participar en clase y cómo solicito apoyo?','Si prefieres otra modalidad, pregunta por atención virtual, presencial o un formato accesible.'],
+['<svg aria-hidden="true" class="lucide lucide-compass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> </svg> ','Mi carrera y mi futuro','Orientación socioocupacional','Piensa en una actividad de tu programa que disfrutas y otra que te genera dudas. Pregunta a orientación o coordinación por una conversación con un tutor o egresado.','¿En qué trabajos se aplica lo que estudio y qué experiencia corta me ayudaría a explorarlos?','Antes de hacer cambios de programa, confirma los pasos y las condiciones con tu institución y Atenea.']]
 let chosen=-1,backTo=0
 function seek(k=-1){if(view!==9)backTo=view;chosen=k;go(9)}
 function exitPath(){chosen=-1;go(backTo)}
@@ -5776,8 +5560,8 @@ return `<section id="followTop" class="follow"><div class="tag">Mi seguimiento �
 function resolvePath(){delete s.follow;save();go(view);insertMarkup(main,'afterbegin','<div class="note green" role="status">Cerraste el seguimiento. Ya puedes continuar con tu estudio.</div>')}
 function saveStep(){let date=el('stepDate');date.min=dateLocal();if(!date.reportValidity())return;s.follow={day:date.value,wait:false};save();chosen=-1;go(0);el('followTop')?.scrollIntoView()}
 function assistance(){let item=paths[chosen]
-return `<section class="box routeBox"><div class="spread"><button class="soft" data-onclick="${item?'seek()':'exitPath()'}"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /> </svg>  ${item?'Ver opciones':'Volver'}</button><span class="tag">Mi ruta de apoyo</span></div>
-${!item?`<h1>¿Qué necesitas hoy?</h1><p>Elige una opción para preparar tu consulta. No tienes que contar lo que te pasa.</p><div class="pathlist">${paths.map(([icon,t],i)=>`<button data-onclick="seek(${i})"><span>${icon} ${t}</span><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg> </button>`).join('')}</div><button class="entryHelp" data-onclick="directory()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg>  Buscar mi institución</button>`:`<h1>${item[2]}</h1><p>${item[3]}</p><div class="note"><strong>Una pregunta para empezar</strong><p>${item[4]}</p></div><p>${item[5]}</p><button class="primary" data-onclick="directory()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg>  Buscar mi institución</button><small>El directorio reúne 63 instituciones. Confirma servicios, requisitos y horarios con tu sede.</small>
+return `<section class="box routeBox"><div class="spread"><button class="soft" data-onclick="${item?'seek()':'exitPath()'}"><svg aria-hidden="true" class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /> </svg>  ${item?'Ver opciones':'Volver'}</button><span class="tag">Mi ruta de apoyo</span></div>
+${!item?`<h1>¿Qué necesitas hoy?</h1><p>Elige una opción para preparar tu consulta. No tienes que contar lo que te pasa.</p><div class="pathlist">${paths.map(([icon,t],i)=>`<button data-onclick="seek(${i})"><span>${icon} ${t}</span><svg aria-hidden="true" class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg> </button>`).join('')}</div><button class="entryHelp" data-onclick="directory()"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg>  Buscar mi institución</button>`:`<h1>${item[2]}</h1><p>${item[3]}</p><div class="note"><strong>Una pregunta para empezar</strong><p>${item[4]}</p></div><p>${item[5]}</p><button class="primary" data-onclick="directory()"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg>  Buscar mi institución</button><small>El directorio reúne 63 instituciones. Confirma servicios, requisitos y horarios con tu sede.</small>
 ${chosen===2?`<div class="row wrap"><button class="soft" data-onclick="go(3)">Mis dudas en Avance</button>${outbound(academia.courses,'Explorar cursos en Academia Atenea')}</div>`:''}
 <details><summary>Si no encuentro el servicio</summary><p>Pide a la coordinación de tu programa el contacto del área responsable. Para consultas sobre Jóvenes a la E o sus espacios de escucha, acude a los canales oficiales de Atenea.</p>${outbound('https://agenciaatenea.gov.co/atencion-y-servicios-la-ciudadania/canales-de-atencion','Canales de Atenea')}<small>El enlace requiere conexión. Despega no envía tu consulta.</small></details>
 <div class="follow"><h2>¿Cuándo quieres revisar este paso?</h2><p>Opcional. Se guardan una fecha y un estado general en este navegador. Verás el seguimiento en Inicio y Avance. No hay notificaciones externas.</p><label for="stepDate">Fecha de revisión</label><input type="date" required id="stepDate" min="${dateLocal()}" value="${dateLocal(2)}"><button class="light" data-onclick="saveStep()">${s.follow?'Reemplazar seguimiento actual':'Guardar seguimiento'}</button></div><button data-onclick="exitPath()">Volver sin guardar</button>`}</section>`}
@@ -5809,6 +5593,19 @@ function orientation(){
  <div class="orientationBlock"><h2>Buscar apoyo para estudiar</h2><p>Consulta los canales de la institución o prepara una pregunta para tutoría, monitoría u orientación escolar.</p>
  <div class="row wrap"><button class="soft" type="button" data-onclick="directory()">Buscar mi institución</button><button class="soft" type="button" data-onclick="seek()">Preparar una consulta</button></div></div></section>`
 }
+document.addEventListener('pointerdown', event => {
+ const button=event.target.closest?.('.heroAction');
+ if(!button || !['touch','pen'].includes(event.pointerType) || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const press=new AbortController();
+ button.classList.add('heroActionPressed');
+ const finish=release=>{
+  if(release.pointerId!==event.pointerId)return;
+  button.classList.remove('heroActionPressed');
+  press.abort();
+ };
+ window.addEventListener('pointerup',finish,{signal:press.signal});
+ window.addEventListener('pointercancel',finish,{signal:press.signal});
+});
 function dashboard(){
 let a=s.active,h=s.history[0],b=s.block,hasFree=b&&remaining(b)>0&&(b.end||(!h?.next&&(b.rest||b.left<b.min*60000))),dueN=readyDue().filter(q=>!isExampleMatter(routeOf(q))).length
 const nextPlan=Boolean(h?.next&&lists[h.i])
@@ -5816,23 +5613,29 @@ let title=a?'Continúa donde quedaste':hasFree?'Tu bloque de enfoque':nextPlan?'
 let body=a?(a.rev&&names[a.i]?names[a.i]+' · ':'')+esc(a.goal)+' · '+a.index+' de '+a.ids.length+' preguntas valoradas':hasFree?'Te quedan '+Math.ceil(remaining(b)/60000)+' min de '+(b.rest?'descanso':'enfoque')+'.':nextPlan?esc(h.next):'Organiza una sesión, practica con tus apuntes y vuelve cuando toque repasar.'
 let label=a||hasFree?'Retomar':nextPlan?'Retomar mi plan':'Añadir material de estudio'
 let act=a||hasFree?'go(1)':nextPlan?'resumePlan()':'go(7)'
+const valued=ownQuestions().filter(q=>s.cards[q.id]?.reps>0).length
 let order=names.map((_,i)=>i).slice(3).reverse()
-return `<section class="hero"><svg class="art" viewBox="0 0 520 340" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-<circle cx="350" cy="166" r="129" fill="#ffffff32"/><circle cx="350" cy="166" r="102" fill="#ffcf71"/>
+return `<div class="homeOverview"><section class="hero"><svg class="art" viewBox="0 0 520 340" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+<circle cx="350" cy="166" r="129" fill="#ffffff32"/><circle cx="350" cy="166" r="102" fill="#f8d98c"/>
 <path fill="#ffffffaa" d="M77 114a22 22 0 0 1 23-20 35 35 0 0 1 69 0 24 24 0 0 1 28 20zM388 199a32 32 0 0 1 37-28 46 46 0 0 1 91 0h20v28z"/>
-<path fill="#9896ed" d="M0 340Q92 317 195 243T353 236Q410 265 520 203V340Z"/>
-<path fill="#6262dc" d="M45 340Q135 269 242 294T436 261L520 238V340Z"/>
-<path fill="#38359a" d="M194 340Q320 341 428 298T520 280V340Z"/>
-<path fill="none" stroke="#4836b6" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 9" d="M20 282C181 293 208 165 131 186S145 290 276 166"/>
-<g stroke="#302887" stroke-width="3" stroke-linejoin="round"><path fill="white" d="M178 119L453 45 333 225 273 156Z"/><path fill="#7465ef" d="M273 156L453 45 287 177 265 217Z"/><path fill="#3b308f" d="M265 217L305 194 287 177Z"/><path fill="#f6f4ff" d="M287 177L453 45 333 225Z"/></g>
-<path id="star" fill="#fff" d="M219 38q2 17 17 19-15 2-17 19-2-17-17-19 15-2 17-19"/><use href="#star" x="232" y="176"/><use href="#star" x="-129" y="96"/></svg>
-<div class="copy"><div class="tag">${a||hasFree?'Tu sesión':'Tu espacio de estudio'}</div><h1>${title}</h1><p>${body}</p><div class="row wrap"><button class="primary" data-onclick="${act}">${label} <!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg> </button><button class="light" data-onclick="${a||hasFree||nextPlan?'go(7)':'el(\'routes\').focus()'}"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg>  ${a||hasFree||nextPlan?'Añadir material':'Ver mis materias'}</button></div></div></section>
-<div class="studyRoute" role="group" aria-label="Tu ruta de estudio"><button data-onclick="go(7)"><span aria-hidden="true">1</span> Trae tus apuntes</button><button data-onclick="go(1)"><span aria-hidden="true">2</span> Enfócate</button><button data-onclick="go(2)"><span aria-hidden="true">3</span> Vuelve a repasar</button></div><div class="homeStudy"><button class="soft" data-onclick="openStudyQuestion()">Buscar en mis apuntes</button><button class="soft" data-onclick="go(2)">${dueN?'Repasar · '+dueN+' para hoy':'Ir a Repaso'}</button><button class="soft" data-onclick="openReading()">Leer mis apuntes</button></div>
-<section class="academiaEntry" aria-labelledby="academiaEntryTitle"><div><h2 id="academiaEntryTitle">Academia Atenea</h2><p>Cursos, preparación para Saber 11 y orientación.</p></div><div class="row wrap">${outbound(academia.home,'Ir a Academia Atenea')}<button class="soft" type="button" data-onclick="go(11)">Ver rutas</button></div></section>
-${gameInvite()}<details class="supportEntry"><summary>Apoyo y carreras</summary><p>Si estudias en el colegio, puedes preparar tu pregunta para tu docente u orientación escolar. Si estudias en una institución de educación superior, consulta tutorías o Bienestar.</p><div class="row wrap"><button class="soft" data-onclick="seek()">Preparar una solicitud de apoyo</button><button class="soft" data-onclick="directory()">Buscar mi institución</button><button class="soft" data-onclick="go(11)">Explorar carreras y buscar fuentes</button></div></details>${privacyNotice()}${followCard()}
+<path fill="#7b72bf" d="M0 340Q92 317 195 243T353 236Q410 265 520 203V340Z"/>
+<path fill="#53488c" d="M45 340Q135 269 242 294T436 261L520 238V340Z"/>
+<path fill="#382e70" d="M194 340Q320 341 428 298T520 280V340Z"/>
+<path class="avion-estela" fill="none" stroke="#b7a9e9" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 9" d="M20 282C181 293 208 165 131 186S145 290 276 166"/>
+<g class="avion-reactivo"><g class="avion-svg" stroke="#302887" stroke-width="3" stroke-linejoin="round"><path fill="white" d="M178 119L453 45 333 225 273 156Z"/><path fill="#7465ef" d="M273 156L453 45 287 177 265 217Z"/><path fill="#3b308f" d="M265 217L305 194 287 177Z"/><path fill="#f6f4ff" d="M287 177L453 45 333 225Z"/></g></g>
+<path class="estrella-1" id="star" fill="#fff" d="M219 38q2 17 17 19-15 2-17 19-2-17-17-19 15-2 17-19"/><use class="estrella-2" href="#star" x="232" y="176"/><use class="estrella-3" href="#star" x="-129" y="96"/></svg>
+<div class="copy"><div class="tag">${a||hasFree?'Tu sesión':'Tu espacio de estudio'}</div><h1>${title}</h1><p>${body}</p><div class="row wrap"><button class="primary heroAction" data-onclick="${act}">${label} <svg aria-hidden="true" class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg> </button><button class="light" data-onclick="${a||hasFree||nextPlan?'go(7)':'el(\'routes\').focus()'}"><svg aria-hidden="true" class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg>  ${a||hasFree||nextPlan?'Añadir material':'Ver mis materias'}</button></div></div></section>
+<div class="homeSide"><aside class="homeSummary" aria-labelledby="homeSummaryTitle">
+<h2 id="homeSummaryTitle">Mi estudio</h2>
+<dl><div><dt>Para repasar hoy</dt><dd>${dueN}</dd></div><div><dt>Preguntas valoradas</dt><dd>${valued}</dd></div></dl>
+${!dueN&&!valued?'<p class="homeSummaryEmpty">Aún no tienes repasos pendientes. Añade un apunte o prueba «Repasa jugando» para empezar.</p>':''}
+<button class="soft" data-onclick="go(3)">Ver mi avance</button></aside><section class="academiaEntry" aria-labelledby="academiaEntryTitle"><div><h2 id="academiaEntryTitle">Academia Atenea</h2><p>Cursos, preparación para Saber 11 y orientación.</p></div><div class="row wrap">${outbound(academia.home,'Ir a Academia Atenea')}<button class="soft" type="button" data-onclick="go(11)">Ver rutas</button></div></section></div></div>
+<div class="studyRoute" role="group" aria-label="Tu ruta de estudio"><button data-onclick="go(7)"><span aria-hidden="true">1</span> Trae tus apuntes</button><button data-onclick="go(1)"><span aria-hidden="true">2</span> Enfócate</button><button data-onclick="go(2)"><span aria-hidden="true">3</span> Vuelve a repasar</button></div><section class="quickTools" aria-labelledby="quickToolsTitle"><h2 id="quickToolsTitle">Herramientas rápidas</h2><div class="homeStudy"><button class="soft" data-onclick="openStudyQuestion()">Buscar en mis apuntes</button><button class="soft" data-onclick="go(2)">${dueN?'Repasar · '+dueN+' para hoy':'Ir a Repaso'}</button><button class="soft" data-onclick="openReading()">Leer mis apuntes</button></div></section>
+
+${gameInvite()}<details class="supportEntry"><summary><span class="supportIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg></span><span class="supportCopy"><strong>Apoyo y carreras</strong><small>Directorio de tutorías, monitorías y Bienestar en tu institución.</small></span></summary><p>Si estudias en el colegio, puedes preparar tu pregunta para tu docente u orientación escolar. Si estudias en una institución de educación superior, consulta tutorías o Bienestar.</p><div class="row wrap"><button class="soft" data-onclick="directory()">Buscar mi institución</button><button class="soft" data-onclick="seek()">Preparar una solicitud de apoyo</button><button class="soft" data-onclick="go(11)">Explorar carreras y buscar fuentes</button></div></details>${privacyNotice()}${followCard()}
 <h2 id="routes" tabindex="-1">Mis materias</h2>
 <details class="why" id="guide"><summary>Probar con ejemplos</summary><p>Elige una materia de demostración o prueba el recorrido con unos apuntes ya escritos.</p><div class="row wrap"><button class="soft" data-onclick="go(7);demoNotes()">Usar apuntes de ejemplo</button><button class="soft" data-onclick="prepare(2)">Microbiología</button><button class="soft" data-onclick="prepare(0)">Razonamiento cuantitativo</button><button class="soft" data-onclick="prepare(1)">Lectura crítica</button></div></details>
-<div class="subjects">${order.map(i=>`<button class="card subj ${i===2?'bio':''}" data-onclick="prepare(${i})"><div class="spread"><span class="tile ${i===1?'pink':''}">${i===2?'<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-microscope" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 18h8" /> <path d="M3 22h18" /> <path d="M14 22a7 7 0 1 0 0-14h-1" /> <path d="M9 14h2" /> <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" /> <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" /> </svg> ':i===0?'<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-calculator" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /> </svg> ':'<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg> '}</span><small>${i>=3?'Mis apuntes':'Ruta de ejemplo'}</small><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </div><h3>${names[i]}</h3><p>${i>=3?modes[s.routes[i-3].mode]:['Descuentos y proporciones','Tesis, inferencias y conectores','Bacterias, hongos y virus'][i]}</p>${bar(amount(i),lists[i].length,'Retos valorados en '+names[i])}<small>${amount(i)} de ${lists[i].length} retos valorados</small></button>`).join('')}</div>
+<div class="subjects">${order.map(i=>`<button class="card subj ${i===2?'bio':''}" data-onclick="prepare(${i})"><div class="spread"><span class="tile ${i===1?'pink':''}">${i===2?'<svg aria-hidden="true" class="lucide lucide-microscope" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 18h8" /> <path d="M3 22h18" /> <path d="M14 22a7 7 0 1 0 0-14h-1" /> <path d="M9 14h2" /> <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" /> <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" /> </svg> ':i===0?'<svg aria-hidden="true" class="lucide lucide-calculator" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /> </svg> ':'<svg aria-hidden="true" class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg> '}</span><small>${i>=3?'Mis apuntes':'Ruta de ejemplo'}</small><svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </div><h3>${names[i]}</h3><p>${i>=3?modes[s.routes[i-3].mode]:['Descuentos y proporciones','Tesis, inferencias y conectores','Bacterias, hongos y virus'][i]}</p>${bar(amount(i),lists[i].length,'Retos valorados en '+names[i])}<small>${amount(i)} de ${lists[i].length} retos valorados</small></button>`).join('')}</div>
 `}
 const quiz=[['Soy un hongo de una sola célula y tengo núcleo.','Levadura','Una levadura es eucariota. Ser unicelular no significa ser una bacteria.'],['Soy una entidad acelular.','Virus','Las bacterias y las levaduras son células. Los virus no lo son.'],['Soy una célula sin núcleo delimitado por una membrana.','Bacteria','Entre estas tres opciones, solo la bacteria es procariota. Las arqueas también lo son.']]
 function gameInvite(fromReview=false,canPlayOwn=false){
@@ -5887,7 +5690,7 @@ function gamePage(){
  <p class="gameFoot">El juego sirve para practicar. En Repaso puedes valorar una pregunta para programar cuándo volver a verla.</p>
  </section>`
 }
-function tutor(){let qs=all.filter(q=>s.hard?.[q.id]);return `<div class="note tut"><h2>Mis dudas para tutoría</h2>${qs.length?`<p>Marcaste estos retos como «Olvidé» o «Me costó». Revisa tu intento y lleva una pregunta a tu docente o grupo de estudio.</p>${qs.map(q=>`<details><summary>${names[routeOf(q)]} · ${q.tema||q.pregunta}</summary><p>${q.pregunta}</p><strong>Mi intento</strong><p>${esc(s.attempts?.[q.id]||'Sin registro anterior')}</p><strong>Referencia</strong><p>${q.explicacion}</p></details>`).join('')}<label for="doubt">¿Qué quieres preguntar?</label><textarea id="doubt" placeholder="Me cuesta distinguir… ¿Qué criterio puedo usar?" data-oninput="s.doubt=this.value;save()">${esc(s.doubt)}</textarea><div class="row wrap"><button class="primary" data-onclick="hardPractice()">${s.active?'Retomar sesión':'Practicar 5 min'}</button><button class="light" data-onclick="sheet()">Descargar preguntas <!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /> </svg> </button></div><small>Solo incluye las preguntas y tu duda. No se envía a nadie.</small>`:`<p>Cuando algo te cueste, aquí podrás comparar tu intento con la referencia y preparar una pregunta.</p>${s.doubt?`<p>Tu última duda · ${esc(s.doubt)}</p>`:''}`}</div>`}
+function tutor(){let qs=all.filter(q=>s.hard?.[q.id]);return `<div class="note tut"><h2>Mis dudas para tutoría</h2>${qs.length?`<p>Marcaste estos retos como «Olvidé» o «Me costó». Revisa tu intento y lleva una pregunta a tu docente o grupo de estudio.</p>${qs.map(q=>`<details><summary>${names[routeOf(q)]} · ${q.tema||q.pregunta}</summary><p>${q.pregunta}</p><strong>Mi intento</strong><p>${esc(s.attempts?.[q.id]||'Sin registro anterior')}</p><strong>Referencia</strong><p>${q.explicacion}</p></details>`).join('')}<label for="doubt">¿Qué quieres preguntar?</label><textarea id="doubt" placeholder="Me cuesta distinguir… ¿Qué criterio puedo usar?" data-oninput="s.doubt=this.value;save()">${esc(s.doubt)}</textarea><div class="row wrap"><button class="primary" data-onclick="hardPractice()">${s.active?'Retomar sesión':'Practicar 5 min'}</button><button class="light" data-onclick="sheet()">Descargar preguntas <svg aria-hidden="true" class="lucide lucide-arrow-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /> </svg> </button></div><small>Solo incluye las preguntas y tu duda. No se envía a nadie.</small>`:`<p>Cuando algo te cueste, aquí podrás comparar tu intento con la referencia y preparar una pregunta.</p>${s.doubt?`<p>Tu última duda · ${esc(s.doubt)}</p>`:''}`}</div>`}
 function sheet(){let line=document.createElement('div'),qs=all.filter(q=>s.hard?.[q.id]);markup(line).html=qs.map(q=>names[routeOf(q)]+' — '+q.pregunta).join('\n\n');let url=URL.createObjectURL(new Blob(['Mis preguntas para tutoría\n\n',line.textContent,'\n\n',s.doubt||''],{type:'text/plain;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='Mis-preguntas.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
 function smartQuestion(x,m,index){let p=x.match(/^(.{1,125}?)\s+(son|es|consiste en|se define como|debido a|tienen|tiene|usa|utiliza|sigue|permite|carecen de|carece de)\s+(.+)$/i)||x.match(/^([^:]+)(:)(.+)$/);if(x.endsWith('?')||m===2&&!p)return {pregunta:x,explicacion:''}
 if(!p)return {pregunta:'',explicacion:x}
@@ -5900,7 +5703,7 @@ draft={i,goal:resume?s.history[0]?.next||goals[i]:goals[i],min:25,ctx:0,limit:3}
 function setup(){let {i,goal,min}=draft
 const count=Math.min(lists[i].filter(available).length,draft.energy?1:draft.limit||3)
 
-return `<section class="box setup"><p class="tag">Paso 1 de 3 · Prepara tu práctica</p><h1>${names[i]}</h1><details><summary>Cambiar de materia</summary><div class="row wrap">${names.map((n,j)=>`<button class="chip ${i===j?'on':''}" data-onclick="draft.i=${j};draft.goal=goals[${j}];chooseContext(draft.ctx??0)">${n}</button>`).join('')}</div></details><div class="label">Ritmo de la sesión</div>${energyButtons()}<label for="goal">¿Qué quieres poder explicar o resolver al terminar?</label><input id="goal" maxlength="140" data-oninput="draft.goal=this.value" value="${esc(goal)}"><div class="row wrap" style="margin-top:8px">${picks(i).slice(1).map(v=>`<button class="soft" data-onclick="el('goal').value=draft.goal=this.textContent">${v}</button>`).join('')}</div><div class="label">Duración de Focus</div><div class="row wrap">${[5,10,15,25,40,0].map(m=>`<button class="chip ${m===min?'on':''}" aria-pressed="${m===min}" data-onclick="draft.min=${m};go(4)">${m?m+' min':'Sin reloj'}</button>`).join('')}</div><p>${count?count+(count===1?' pregunta disponible':' preguntas disponibles'):'Sin preguntas disponibles todavía'} · ${min?min+' min':'Sin reloj'}</p><div class="row wrap"><button class="soft" data-onclick="go(0)">Volver</button><button class="primary" data-onclick="start()">Comenzar práctica <!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg> </button><button class="soft" data-onclick="breathe()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-wind" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12.8 19.6A2 2 0 1 0 14 16H2" /> <path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" /> <path d="M9.8 4.4A2 2 0 1 1 11 8H2" /> </svg>  Respirar 15 s antes</button></div></section>`}
+return `<section class="box setup"><p class="tag">Paso 1 de 3 · Prepara tu práctica</p><h1>${names[i]}</h1><details><summary>Cambiar de materia</summary><div class="row wrap">${names.map((n,j)=>`<button class="chip ${i===j?'on':''}" data-onclick="draft.i=${j};draft.goal=goals[${j}];chooseContext(draft.ctx??0)">${n}</button>`).join('')}</div></details><div class="label">Ritmo de la sesión</div>${energyButtons()}<label for="goal">¿Qué quieres poder explicar o resolver al terminar?</label><input id="goal" maxlength="140" data-oninput="draft.goal=this.value" value="${esc(goal)}"><div class="row wrap" style="margin-top:8px">${picks(i).slice(1).map(v=>`<button class="soft" data-onclick="el('goal').value=draft.goal=this.textContent">${v}</button>`).join('')}</div><div class="label">Duración de Focus</div><div class="row wrap">${[5,10,15,25,40,0].map(m=>`<button class="chip ${m===min?'on':''}" aria-pressed="${m===min}" data-onclick="draft.min=${m};go(4)">${m?m+' min':'Sin reloj'}</button>`).join('')}</div><p>${count?count+(count===1?' pregunta disponible':' preguntas disponibles'):'Sin preguntas disponibles todavía'} · ${min?min+' min':'Sin reloj'}</p><div class="row wrap"><button class="soft" data-onclick="go(0)">Volver</button><button class="primary" data-onclick="start()">Comenzar práctica <svg aria-hidden="true" class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg> </button><button class="soft" data-onclick="breathe()"><svg aria-hidden="true" class="lucide lucide-wind" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12.8 19.6A2 2 0 1 0 14 16H2" /> <path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" /> <path d="M9.8 4.4A2 2 0 1 1 11 8H2" /> </svg>  Respirar 15 s antes</button></div></section>`}
 function start(rev=false,queue){
 const reviewQueue=queue||ready()
 let rq=rev?reviewQueue[0]:null
@@ -5950,20 +5753,20 @@ function pill(k,extra=''){const [title,msg,ref]=banco[k][s.tips?.[k]?.i]||banco[
 return `<aside class="neuro-card neuro-fade-in ${k==='dificultad'?'estado-ajuste':''}" data-tip="${k}"><div class="neuro-header"><span class="neuro-tag">${title}</span></div><p class="neuro-body">${esc(extra)}${msg}</p>${source?`<details><summary>Ver estudio</summary><a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/${source[1]}/">${source[0]} · PubMed ↗</a></details>`:''}</aside>`}
 function message(){let a=s.active;return a?.feedback?pill('dificultad',a.feedback):''}
 function duration(x){let m=Math.max(1,Math.round((new Date(x)-Date.now())/60000));return m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'}
-function parking(){return `<div class="mini"><form data-onsubmit="park(event)"><label for="idea">Anota una distracción para después</label><div class="row"><input id="idea" maxlength="80" placeholder="Anotar una duda para clase" value="${esc(s.idea)}" data-oninput="this.setCustomValidity('');s.idea=this.value;save()"><button class="soft" aria-label="Guardar idea"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg> </button></div></form><ul id="notes">${notes()}</ul><p id="noteStatus" class="sr-only" role="status"></p></div>`}
-function notes(){return (s.notes||[]).map((v,i)=>`<li>${esc(v)}<button aria-label="Eliminar idea ${i+1}" data-onclick="s.notes.splice(${i},1);refreshNotes('Idea eliminada.')"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button></li>`).join('')}
+function parking(){return `<div class="mini"><form data-onsubmit="park(event)"><label for="idea">Anota una distracción para después</label><div class="row"><input id="idea" maxlength="80" placeholder="Anotar una duda para clase" value="${esc(s.idea)}" data-oninput="this.setCustomValidity('');s.idea=this.value;save()"><button class="soft" aria-label="Guardar idea"><svg aria-hidden="true" class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg> </button></div></form><ul id="notes">${notes()}</ul><p id="noteStatus" class="sr-only" role="status"></p></div>`}
+function notes(){return (s.notes||[]).map((v,i)=>`<li>${esc(v)}<button aria-label="Eliminar idea ${i+1}" data-onclick="s.notes.splice(${i},1);refreshNotes('Idea eliminada.')"><svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button></li>`).join('')}
 function refreshNotes(msg=''){save();markup(el('notes')).html=notes();let st=el('noteStatus');if(st)st.textContent=msg}
 function park(e){e.preventDefault();let input=el('idea'),v=input.value.trim();if(!v||v.split(/\s+/).length>5){input.setCustomValidity('Usa entre una y cinco palabras.');input.reportValidity();return}(s.notes??=[]).push(v);input.value=s.idea='';refreshNotes('Idea guardada.')}
 let mode=0,gain,breathEnd=0
-function stopSound(){const previous=audio;audio=null;mode=0;if(previous&&previous.state!=='closed')previous.close().catch(()=>{})}
+function stopSound(){const previous=audio;audio=null;gain=null;mode=0;if(previous&&previous.state!=='closed')previous.close().catch(()=>{})}
 
-function sound(n){stopSound();if(n)try{audio=new AudioContext();const currentAudio=audio;currentAudio.resume().catch(()=>{if(audio!==currentAudio)return;stopSound();const controls=el('sounds');if(controls)markup(controls).html=sounds();el('warn').textContent='Este navegador no permitió iniciar el audio.'});let b=audio.createBuffer(1,audio.sampleRate*8,audio.sampleRate),data=b.getChannelData(0),v=0,l=0,m=0,h=0
+function sound(n){if(n===mode)return;stopSound();if(n)try{audio=new (window.AudioContext||window.webkitAudioContext)();const currentAudio=audio;currentAudio.resume().catch(()=>{if(audio!==currentAudio)return;stopSound();const controls=el('sounds');if(controls)markup(controls).html=sounds();el('warn').textContent='Este navegador no permitió iniciar el audio.'});let b=audio.createBuffer(1,audio.sampleRate*8,audio.sampleRate),data=b.getChannelData(0),v=0,l=0,m=0,h=0
 
 for(let i=0;i<data.length;i++){let w=Math.random()*2-1;l=.99765*l+w*.099046;m=.963*m+w*.2965164;h=.57*h+w*1.0526913;v=.985*v+.025*w;data[i]=(n===1?(l+m+h+w*.1848)*.065:v)*Math.min(1,i/600,(data.length-i-1)/600)}
 
 let src=audio.createBufferSource();src.buffer=b;src.loop=true;gain=audio.createGain();gain.gain.value=s.volume??.22;src.connect(gain);gain.connect(audio.destination);src.start();mode=n}catch{stopSound();alert('Este navegador no permitió iniciar el audio.')}markup(el('sounds')).html=sounds()}
 function sounds(){return `<div class="center">${['Silencio','Lluvia suave','Foco profundo'].map((v,i)=>`<button aria-pressed="${mode===i}" class="chip" data-onclick="sound(${i})">${v}</button>`).join('')}</div>${mode?`<div class="row"><small>${mode===1?'Ruido rosa':'Ruido marrón'}</small><input style="flex:1;min-width:50px" aria-label="Volumen" type="range" min="0" max="0.6" step=".01" value="${esc(s.volume??.22)}" data-oninput="gain.gain.value=s.volume=Number(this.value);save()"></div>`:''}`}
-function panel(a){return `<aside class="panel" id="panel"><div class="tag">${a.free?'Focus · Bloque libre':(a.rev?'Repaso':'Focus')+' · Reto '+(a.index+1)+' de '+a.ids.length}</div><div class="dial"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="102" fill="none" stroke="#e2e3f5" stroke-width="10"/><circle id="arc" cx="110" cy="110" r="102" fill="none" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/></svg><div><small id="phase" role="status"></small><div class="digits" id="clock"></div><small id="legend"></small></div></div><div id="actions" class="center"></div>${clockSettings(a)}<details class="tools"><summary>Sonido, notas y consejos</summary><div class="mini"><div class="label">Ambiente sonoro</div><div id="sounds">${sounds()}</div></div>${parking()}<button class="jump" id="jump" data-onclick="el(s.active.rest?'relax':'task').scrollIntoView()">Ir al contenido <!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /> </svg> </button>${pill('focus')}</details></aside>`}
+function panel(a){return `<aside class="panel" id="panel"><div class="tag">${a.free?'Focus · Bloque libre':(a.rev?'Repaso':'Focus')+' · Reto '+(a.index+1)+' de '+a.ids.length}</div><div class="dial"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="102" fill="none" stroke="#e2e3f5" stroke-width="10"/><circle id="arc" cx="110" cy="110" r="102" fill="none" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/></svg><div><small id="phase" role="status"></small><div class="digits" id="clock"></div><small id="legend"></small></div></div><div id="actions" class="center"></div>${clockSettings(a)}<details class="tools"><summary>Sonido, notas y consejos</summary><div class="mini"><div class="label">Ambiente sonoro</div><div id="sounds">${sounds()}</div></div>${parking()}<button class="jump" id="jump" data-onclick="el(s.active.rest?'relax':'task').scrollIntoView()">Ir al contenido <svg aria-hidden="true" class="lucide lucide-arrow-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /> </svg> </button>${pill('focus')}</details></aside>`}
 function remaining(a){return Math.max(0,a.end?a.end-Date.now():a.left||0)}
 function tick(){if(view===6&&el('breath')){let ms=breathEnd-Date.now();if(ms<=0){start();return}el('breath').textContent=((15000-ms)%5000<2500?'Inhala':'Exhala')+' · '+Math.ceil(ms/1000)+' s';return}
 let a=s.active||s.block;if(!a||!el('clock'))return
@@ -5975,7 +5778,7 @@ let label=done?phase+' terminado':!total?'Sin reloj':!a.end&&a.free&&a.left===to
 if(el('phase').textContent===label)return
 el('phase').textContent=label;el('legend').textContent=total?(total/60000)+' min':'Preguntas'
 const controls=el('actions'),focused=controls.contains(document.activeElement)?document.activeElement.getAttribute('data-onclick'):null
- markup(controls).html=(ms?`<button class="primary" id="pause" data-onclick="pause()">${a.end?'<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-pause" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" /> </svg>  Pausar':a.free&&a.left===a.min*60000?'<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg>  Iniciar bloque':'<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg>  Reanudar'}</button><button class="soft" aria-label="Reiniciar reloj" title="Reiniciar reloj" data-onclick="restartClock()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-rotate-ccw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> </svg> </button>`:'')+(a.rest?'<button class="soft" data-onclick="rest(false)">Terminar descanso</button>':`<button class="soft" data-onclick="rest(true)">Iniciar descanso · ${breakMinutes(s.breakMin)} min</button>${done?'<button class="primary" data-onclick="restartClock()">Otro bloque</button>':''}`)
+ markup(controls).html=(ms?`<button class="primary" id="pause" data-onclick="pause()">${a.end?'<svg aria-hidden="true" class="lucide lucide-pause" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" /> </svg>  Pausar':a.free&&a.left===a.min*60000?'<svg aria-hidden="true" class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg>  Iniciar bloque':'<svg aria-hidden="true" class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg>  Reanudar'}</button><button class="soft" aria-label="Reiniciar reloj" title="Reiniciar reloj" data-onclick="restartClock()"><svg aria-hidden="true" class="lucide lucide-rotate-ccw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> </svg> </button>`:'')+(a.rest?'<button class="soft" data-onclick="rest(false)">Terminar descanso</button>':`<button class="soft" data-onclick="rest(true)">Iniciar descanso · ${breakMinutes(s.breakMin)} min</button>${done?'<button class="primary" data-onclick="restartClock()">Otro bloque</button>':''}`)
  if(focused){
   const buttons=[...controls.querySelectorAll('button')]
   const matching=buttons.find(button=>button.getAttribute('data-onclick')===focused)||buttons[0]
@@ -5990,12 +5793,22 @@ function pauseStudyClock(){
  clock.end=0
  return true
 }
+function stopClock(){clearInterval(clockLoop);clockLoop=null}
+function clockIsRunning(){
+ if(view===6)return Boolean(el('breath'))
+ const clock=s.active||s.block
+ return view===1&&Boolean(el('clock')&&clock?.end&&remaining(clock)>0)
+}
 function syncClock(){
- clearInterval(clockLoop);clockLoop=null
- if(document.hidden||![1,6].includes(view))return
- if(!el('breath')&&!el('clock'))return
+ stopClock()
+ if(document.hidden||(!el('breath')&&!el('clock')))return
  tick()
- if(el('breath')||el('clock')){clearInterval(clockLoop);clockLoop=setInterval(tick,250)}
+ if(!clockIsRunning()||clockLoop!==null)return
+ const timer=setInterval(()=>{
+  tick()
+  if(clockLoop===timer&&!clockIsRunning())stopClock()
+ },250)
+ clockLoop=timer
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
@@ -6009,8 +5822,8 @@ document.addEventListener('visibilitychange',()=>{
  }
  syncClock()
 })
-function restartClock(){let a=s.active||s.block;if(a.free&&!a.rest)return block(a.min);if(remaining(a)&&!confirm('¿Reiniciar solo el reloj? Tu respuesta se conserva.'))return;a.end=Date.now()+(a.rest?breakMinutes(a.restMin):a.min)*60000;save();tick()}
-function pause(){const a=s.active||s.block;if(!a)return;if(!pauseStudyClock())a.end=Date.now()+a.left;save();tick()}
+function restartClock(){let a=s.active||s.block;if(a.free&&!a.rest)return block(a.min);if(remaining(a)&&!confirm('¿Reiniciar solo el reloj? Tu respuesta se conserva.'))return;a.end=Date.now()+(a.rest?breakMinutes(a.restMin):a.min)*60000;save();syncClock()}
+function pause(){const a=s.active||s.block;if(!a)return;if(!pauseStudyClock())a.end=Date.now()+a.left;save();syncClock()}
 function clockSettings(a){
  const restTime=breakMinutes(a.restMin??s.breakMin)
  return `<details class="clockSettings"><summary>Ajustar reloj y descanso</summary><form data-onsubmit="adjustClock(event)"><div class="clockFields"><label for="focusMinutes">Focus (min)<input id="focusMinutes" name="focusMinutes" type="number" min="${a.free?1:0}" max="180" value="${a.min}" required ${a.rest?'disabled':''}></label><label for="breakMinutes">Descanso (min)<input id="breakMinutes" name="breakMinutes" type="number" min="1" max="60" value="${restTime}" required ${a.rest?'disabled':''}></label></div><small>Aplicar un tiempo distinto reinicia el reloj de Focus y conserva tu respuesta. ${a.free?'':'Usa 0 si quieres practicar sin reloj.'}</small><button class="soft" type="submit" ${a.rest?'disabled':''}>Aplicar tiempos</button></form></details>`
@@ -6034,10 +5847,10 @@ function adjustClock(event){
 function breathe(){if(s.active)return start();breathRemaining=null;breathEnd=Date.now()+15000;go(6)}
 function breathing(){return `<section class="box" style="text-align:center"><div class="tag">Antes de empezar</div><h1>Respira a tu ritmo</h1><p>${esc(draft.goal)}</p><div class="orb" id="breath"></div><p>El bloque empezará al terminar los 15 segundos.</p><div class="center"><button class="soft" data-onclick="go(4)">Volver</button><button class="primary" data-onclick="start()">Empezar ahora</button></div></section>`}
 const contexts=[
-['<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg> ','Con calma',25,3,'Explica paso a paso.'],
-['<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-briefcase" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" /> </svg> ','Estudio y trabajo',15,2,'Prioriza lo pendiente.'],
-['<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-bus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 6v6" /> <path d="M15 6v6" /> <path d="M2 12h19.6" /> <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" /> <circle cx="7" cy="18" r="2" /> <path d="M9 18h5" /> <circle cx="16" cy="18" r="2" /> </svg> ','En ruta',10,2,'Basta una idea clave.'],
-['<!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-leaf" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20" /> <path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13" /> </svg> ','Con poca energía',5,1,'Un solo reto.']]
+['<svg aria-hidden="true" class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg> ','Con calma',25,3,'Explica paso a paso.'],
+['<svg aria-hidden="true" class="lucide lucide-briefcase" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" /> </svg> ','Estudio y trabajo',15,2,'Prioriza lo pendiente.'],
+['<svg aria-hidden="true" class="lucide lucide-bus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 6v6" /> <path d="M15 6v6" /> <path d="M2 12h19.6" /> <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" /> <circle cx="7" cy="18" r="2" /> <path d="M9 18h5" /> <circle cx="16" cy="18" r="2" /> </svg> ','En ruta',10,2,'Basta una idea clave.'],
+['<svg aria-hidden="true" class="lucide lucide-leaf" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20" /> <path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13" /> </svg> ','Con poca energía',5,1,'Un solo reto.']]
 function chooseContext(k){let ctx=contexts[k];if(view===1){const subject=el('focusSubject');if(!subject||!subject.value){el('focusSubjectHint').textContent='Elige una materia propia o un tema de ejemplo para practicar con preguntas.';subject?.focus();return}let i=Number(subject.value);if(!lists[i])return;draft={i,goal:goals[i]}}
 let n=Math.min(ctx[3],lists[draft.i].length)
 if(!draft.goal||draft.goal===goals[draft.i]||draft.goal===draft.suggested){draft.suggested=k===0?goals[draft.i]:k===2?'Recordar lo esencial en pocas palabras':k===1?'Resolver lo que me cuesta más':'Explicar una idea con mis palabras';draft.goal=draft.suggested}
@@ -6047,26 +5860,36 @@ function energyButtons(){return `<div class="ctxgrid">${contexts.map(([icon,name
 const institutions=[{"n":"Universidad Nacional de Colombia (Bogotá)","s":"UNAL","g":1,"alias":"nacional nacho","src":0,"a":["Administración","Antropología y  artes liberales","Arquitectura y afines","Artes plásticas, visuales y afines","Biología, microbiología y afines","Ciencia política, relaciones internacionales","Contaduría pública","Derecho y afines","Diseño","Economía","Educación","Enfermería","Filosofía, teología y afines","Física","Geografía, historia","Geología, otros programas de ciencias naturales","Ingeniería agronómica, pecuaria y afines","Ingeniería agrícola, forestal y afines","Ingeniería civil y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería eléctrica y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Ingeniería química y afines","Lenguas modernas, literatura, linguística y afines","Matemáticas, estadística y afines","Medicina","Medicina veterinaria","Música","Nutrición y dietética","Odontología","Psicología","Química y afines","Sociología, trabajo social y afines","Terapias","Zootecnia"],"links":[["Tutorías y acompañamiento académico","https://diracad.bogota.unal.edu.co/directorio-acompanamiento-estudiantil/acompanamiento-de-la-sede-bogota"],["Bienestar de la sede","https://diracad.bogota.unal.edu.co/directorio-acompanamiento-estudiantil/acompanamiento-de-bienestar-de-la-sede"]],"note":""},{"n":"Universidad Distrital Francisco José de Caldas","s":"UD","g":1,"alias":"UDFJC distri","src":0,"a":["Administración","Artes plásticas, visuales y afines","Artes representativas","Bibliotecología, otros de ciencias sociales y humanas","Biología, microbiología y afines","Comunicación social, periodismo y afines","Educación","Enfermería","Física","Ingeniería agrícola, forestal y afines","Ingeniería ambiental, sanitaria y afines","Ingeniería civil y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería eléctrica y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Matemáticas, estadística y afines","Música","Química y afines"],"links":[["Oficina de Bienestar","https://bienestar.udistrital.edu.co/quienes-somos/"]],"note":""},{"n":"Universidad Pedagógica Nacional","s":"UPN","g":1,"alias":"","src":0,"a":["Educación"],"links":[["Orientación estudiantil GOAE","https://bienestar.upn.edu.co/grupo-de-orientacion-y-acompanamiento-estudiantil-goae/"]],"note":""},{"n":"Universidad Colegio Mayor de Cundinamarca","s":"Unicolmayor","g":1,"alias":"","src":0,"a":["Administración","Arquitectura y afines","Bacteriología","Derecho y afines","Diseño","Economía","Ingeniería civil y afines","Sociología, trabajo social y afines"],"links":[["Portal institucional","https://www.unicolmayor.edu.co/"]],"note":"Apertura pendiente de confirmar. Contacta a la coordinación de tu programa o consulta los canales de Atenea."},{"n":"Escuela Tecnológica Instituto Técnico Central","s":"ETITC","g":1,"alias":"","src":0,"a":["Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines"],"links":[["Bienestar universitario","https://etitc.edu.co/es/page/bienestaruniversitario"]],"note":""},{"n":"Servicio Nacional de Aprendizaje (SENA)","s":"SENA","g":1,"alias":"","src":0,"a":["Administración","Arquitectura y afines","Artes plásticas, visuales y afines","Artes representativas","Bibliotecología, otros de ciencias sociales y humanas","Biología, microbiología y afines","Contaduría pública","Deportes, educación física y recreación","Diseño","Economía","Ingeniería agroindustrial, alimentos y afines","Ingeniería ambiental, sanitaria y afines","Ingeniería civil y afines","Ingeniería de minas, metalurgia y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería eléctrica y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Ingeniería química y afines","Medicina","Otras ingenierías","Publicidad y afines","Química y afines","Sin clasificar","Terapias"],"links":[["Familia SENA","https://www.sena.edu.co/la-entidad/familia-sena"]],"note":""},{"n":"Universidad Nacional Abierta y a Distancia","s":"UNAD","g":1,"alias":"","src":0,"a":["Administración","Agronomía","Artes plásticas, visuales y afines","Biología, microbiología y afines","Ciencia política, relaciones internacionales","Comunicación social, periodismo y afines","Contaduría pública","Deportes, educación física y recreación","Derecho y afines","Diseño","Economía","Educación","Filosofía, teología y afines","Ingeniería agroindustrial, alimentos y afines","Ingeniería agrícola, forestal y afines","Ingeniería ambiental, sanitaria y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Música","Psicología","Salud pública","Sin clasificar","Sociología, trabajo social y afines","Zootecnia"],"links":[["Bienestar Integral Unadista","https://visae.unad.edu.co/bienestar/"],["Consejería académica","https://academia.unad.edu.co/pregrado-posgrado/atencion/consejeria-academica"]],"note":""},{"n":"Universidad de Pamplona","s":"Unipamplona","g":1,"alias":"","src":0,"a":["Economía","Educación"],"links":[["Bienestar universitario","https://www.unipamplona.edu.co/bienestaruniversitario/"]],"note":""},{"n":"Universidad del Tolima","s":"UT","g":1,"alias":"","src":0,"a":["Administración","Biología, microbiología y afines","Educación","Salud pública"],"links":[["Contactos de Bienestar","https://administrativos.ut.edu.co/vicerrectoria-de-desarrollo-humano/bienestar/contactos.html"]],"note":""},{"n":"Universidad de los Andes","s":"Uniandes","g":2,"alias":"Andes losandes","src":0,"a":["Administración","Antropología y  artes liberales","Arquitectura y afines","Artes plásticas, visuales y afines","Biología, microbiología y afines","Ciencia política, relaciones internacionales","Comunicación social, periodismo y afines","Derecho y afines","Diseño","Economía","Educación","Filosofía, teología y afines","Física","Geografía, historia","Geología, otros programas de ciencias naturales","Ingeniería agroindustrial, alimentos y afines","Ingeniería ambiental, sanitaria y afines","Ingeniería biomédica y afines","Ingeniería civil y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería eléctrica y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Ingeniería química y afines","Lenguas modernas, literatura, linguística y afines","Matemáticas, estadística y afines","Medicina","Música","Psicología","Química y afines","Sociología, trabajo social y afines"],"links":[["Apoyo para la vida universitaria","https://decanaturadeestudiantes.uniandes.edu.co/apoyo-para-la-vida-universitaria"]],"note":""},{"n":"Pontificia Universidad Javeriana","s":"PUJ","g":2,"alias":"javeriana","src":0,"a":["Administración","Arquitectura y afines","Artes representativas","Bacteriología","Bibliotecología, otros de ciencias sociales y humanas","Biología, microbiología y afines","Ciencia política, relaciones internacionales","Comunicación social, periodismo y afines","Contaduría pública","Economía","Educación","Enfermería","Ingeniería ambiental, sanitaria y afines","Ingeniería civil y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Matemáticas, estadística y afines","Música","Psicología","Química y afines"],"links":[["Mentes Colectivas","https://www.javeriana.edu.co/mentescolectivas/"]],"note":""},{"n":"Colegio Mayor de Nuestra Señora del Rosario","s":"U. del Rosario","g":2,"alias":"universidad del rosario","src":0,"a":["Administración","Antropología y  artes liberales","Arquitectura y afines","Biología, microbiología y afines","Ciencia política, relaciones internacionales","Comunicación social, periodismo y afines","Derecho y afines","Diseño","Economía","Educación","Enfermería","Geografía, historia","Geología, otros programas de ciencias naturales","Ingeniería eléctrica y afines","Ingeniería industrial y afines","Matemáticas, estadística y afines","Medicina","Música","Otros programas asociados a bellas artes","Psicología","Publicidad y afines","Sin clasificar","Sociología, trabajo social y afines","Terapias"],"links":[["Programa Guiarte","https://urosario.edu.co/guiarte-v2"]],"note":""},{"n":"Universidad Externado de Colombia","s":"Externado","g":2,"alias":"","src":0,"a":["Administración","Antropología y  artes liberales","Artes plásticas, visuales y afines","Bibliotecología, otros de ciencias sociales y humanas","Ciencia política, relaciones internacionales","Comunicación social, periodismo y afines","Contaduría pública","Derecho y afines","Economía","Filosofía, teología y afines","Geografía, historia","Matemáticas, estadística y afines","Psicología","Sociología, trabajo social y afines"],"links":[["Bienestar universitario","https://www.uexternado.edu.co/bienestar-universitario/"]],"note":""},{"n":"Universidad de La Sabana","s":"La Sabana","g":2,"alias":"","src":0,"a":["Administración","Ciencia política, relaciones internacionales","Comunicación social, periodismo y afines","Derecho y afines","Economía","Educación","Enfermería","Filosofía, teología y afines","Ingeniería agroindustrial, alimentos y afines","Ingeniería civil y afines","Ingeniería de sistemas, telemática y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Ingeniería química y afines","Medicina","Otros programas asociados a bellas artes","Psicología","Terapias"],"links":[["Bienestar y experiencia estudiantil","https://www.unisabana.edu.co/experiencia-bienestar?L=0"]],"note":""},{"n":"Fundación Universidad de Bogotá Jorge Tadeo Lozano","s":"Utadeo","g":2,"alias":"tadeo","src":0,"a":["Administración","Agronomía","Arquitectura y afines","Artes plásticas, visuales y afines","Biología, microbiología y afines","Ciencia política, relaciones internacionales","Comunicación social, periodismo y afines","Contaduría pública","Derecho y afines","Diseño","Economía","Geografía, historia","Ingeniería agroindustrial, alimentos y afines","Ingeniería ambiental, sanitaria y afines","Ingeniería de sistemas, telemática y afines","Ingeniería industrial y afines","Ingeniería química y afines","Lenguas modernas, literatura, linguística y afines","Matemáticas, estadística y afines"],"links":[["Apoyo académico","https://www.utadeo.edu.co/es/link/bienestar-universitario/72301/apoyo-academico"]],"note":""},{"n":"Universidad El Bosque","s":"UEB","g":2,"alias":"","src":0,"a":["Administración","Arquitectura y afines","Artes plásticas, visuales y afines","Artes representativas","Biología, microbiología y afines","Ciencia política, relaciones internacionales","Contaduría pública","Derecho y afines","Diseño","Economía","Educación","Enfermería","Ingeniería ambiental, sanitaria y afines","Ingeniería biomédica y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Instrumentación quirúrgica","Lenguas modernas, literatura, linguística y afines","Matemáticas, estadística y afines","Medicina","Música","Odontología","Optometría, otros programas de ciencias de la salud","Psicología","Química y afines","Sin clasificar"],"links":[["Portal estudiantil","https://estudiantes.unbosque.edu.co/"]],"note":"Busca Bienestar o tutorías dentro del portal."},{"n":"Universidad Sergio Arboleda","s":"USA","g":2,"alias":"","src":0,"a":["Administración","Artes plásticas, visuales y afines","Artes representativas","Ciencia política, relaciones internacionales","Comunicación social, periodismo y afines","Contaduría pública","Derecho y afines","Diseño","Economía","Educación","Filosofía, teología y afines","Formación relacionada con el campo militar o policial","Ingeniería ambiental, sanitaria y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Matemáticas, estadística y afines","Música","Psicología","Sociología, trabajo social y afines"],"links":[["Orientación emocional","https://www.usergioarboleda.edu.co/bienestar-universitario/orientacion-emocional"]],"note":""},{"n":"Universidad de La Salle","s":"Unisalle","g":2,"alias":"unisalle Universidad La Salle","src":0,"a":["Administración","Arquitectura y afines","Bibliotecología, otros de ciencias sociales y humanas","Biología, microbiología y afines","Contaduría pública","Derecho y afines","Diseño","Economía","Educación","Filosofía, teología y afines","Ingeniería agroindustrial, alimentos y afines","Ingeniería ambiental, sanitaria y afines","Ingeniería civil y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería eléctrica y afines","Ingeniería industrial y afines","Ingeniería química y afines","Matemáticas, estadística y afines","Medicina veterinaria","Optometría, otros programas de ciencias de la salud","Sin clasificar","Sociología, trabajo social y afines","Zootecnia"],"links":[["Orientación","https://lasalle.edu.co/es/orientacion"]],"note":""},{"n":"Universidad Santo Tomás","s":"USTA","g":2,"alias":"","src":0,"a":["Administración","Arquitectura y afines","Ciencia política, relaciones internacionales","Comunicación social, periodismo y afines","Contaduría pública","Deportes, educación física y recreación","Derecho y afines","Diseño","Economía","Educación","Filosofía, teología y afines","Ingeniería ambiental, sanitaria y afines","Ingeniería biomédica y afines","Ingeniería civil y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Matemáticas, estadística y afines","Psicología","Sin clasificar","Sociología, trabajo social y afines","Zootecnia"],"links":[["Bienestar institucional","https://bienestarinstitucional.usta.edu.co/"]],"note":""},{"n":"Universidad Central","s":"UCentral","g":2,"alias":"","src":0,"a":["Administración","Biología, microbiología y afines","Comunicación social, periodismo y afines","Contaduría pública","Derecho y afines","Economía","Ingeniería ambiental, sanitaria y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Lenguas modernas, literatura, linguística y afines","Publicidad y afines","Sin clasificar","Sociología, trabajo social y afines"],"links":[["Asesoría y acompañamiento","https://www.ucentral.edu.co/bienestar/asesoria-acompanamiento"]],"note":""},{"n":"Universidad EAN","s":"EAN","g":2,"alias":"","src":0,"a":["Administración","Comunicación social, periodismo y afines","Contaduría pública","Economía","Ingeniería ambiental, sanitaria y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería eléctrica y afines","Ingeniería industrial y afines","Ingeniería química y afines","Lenguas modernas, literatura, linguística y afines","Otras ingenierías","Psicología"],"links":[["Apoyo personal","https://universidadean.edu.co/estudiantes/ean-contigo/apoyo-personal"]],"note":""},{"n":"Corporación Universitaria Minuto de Dios","s":"UNIMINUTO","g":2,"alias":"uniminuto minuto","src":0,"a":["Administración","Artes plásticas, visuales y afines","Comunicación social, periodismo y afines","Contaduría pública","Diseño","Educación","Ingeniería agrícola, forestal y afines","Ingeniería civil y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Otras ingenierías","Psicología","Publicidad y afines","Sin clasificar","Sociología, trabajo social y afines"],"links":[["Acompañamiento y permanencia","https://www.uniminuto.edu/acompanamiento-y-permanencia-uniminuto"]],"note":""},{"n":"Universidad Manuela Beltrán","s":"UMB","g":2,"alias":"","src":0,"a":["Administración","Artes plásticas, visuales y afines","Comunicación social, periodismo y afines","Derecho y afines","Enfermería","Ingeniería ambiental, sanitaria y afines","Ingeniería biomédica y afines","Ingeniería de sistemas, telemática y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Otros programas asociados a bellas artes","Psicología","Terapias"],"links":[["Apoyo académico y psicosocial","https://umb.edu.co/acompanamiento-y-seguimiento-academico/"]],"note":""},{"n":"Corporación Universitaria Iberoamericana","s":"IBERO","g":2,"alias":"ibero","src":0,"a":["Administración","Comunicación social, periodismo y afines","Contaduría pública","Derecho y afines","Economía","Educación","Ingeniería administrativa y afines","Ingeniería de sistemas, telemática y afines","Ingeniería industrial y afines","Sin clasificar"],"links":[["Bienestar universitario","https://www.ibero.edu.co/experiencia-al-estudiante/bienestar-universitario"]],"note":""},{"n":"Corporación Universidad Piloto de Colombia","s":"Unipiloto","g":2,"alias":"","src":0,"a":["Administración","Arquitectura y afines","Contaduría pública","Diseño","Economía","Ingeniería administrativa y afines","Ingeniería civil y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Otras ingenierías"],"links":[["Orientación universitaria","https://www.unipiloto.edu.co/bienestar/programa-de-orientacion-universitaria-pou/"]],"note":""},{"n":"Universidad La Gran Colombia","s":"UGC","g":2,"alias":"","src":0,"a":["Administración","Arquitectura y afines","Ciencia política, relaciones internacionales","Comunicación social, periodismo y afines","Contaduría pública","Derecho y afines","Economía","Educación","Ingeniería civil y afines"],"links":[["Bienestar universitario","https://ugc.edu.co/bogota/vive-la-u/bienestar-universitario/"]],"note":""},{"n":"Universidad Libre (Bogotá)","s":"Unilibre","g":2,"alias":"","src":0,"a":["Administración","Contaduría pública","Deportes, educación física y recreación","Derecho y afines","Educación","Filosofía, teología y afines","Ingeniería ambiental, sanitaria y afines","Ingeniería de sistemas, telemática y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines"],"links":[["Permanencia y graduación","https://www.unilibre.edu.co/bienestar-universitario/permanencia-y-graduacion-con-calidad/"]],"note":""},{"n":"Politécnico Grancolombiano","s":"Poli","g":2,"alias":"","src":0,"a":["Administración","Comunicación social, periodismo y afines","Contaduría pública","Derecho y afines","Diseño","Economía","Educación","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Psicología"],"links":[["Bienestar universitario","https://www.poli.edu.co/bienestar-universitario"]],"note":""},{"n":"Universidad Escuela Colombiana de Ingeniería Julio Garavito","s":"Escuela Ing.","g":2,"alias":"ECI escuela colombiana ingenieria","src":0,"a":["Administración","Economía","Ingeniería administrativa y afines","Ingeniería agroindustrial, alimentos y afines","Ingeniería ambiental, sanitaria y afines","Ingeniería biomédica y afines","Ingeniería civil y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería eléctrica y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Matemáticas, estadística y afines"],"links":[["Bienestar universitario","https://www.escuelaing.edu.co/es/campus/presentacion-bienestar-universitario/"]],"note":""},{"n":"Fundación Universitaria Konrad Lorenz","s":"Konrad Lorenz","g":2,"alias":"","src":0,"a":["Administración","Ingeniería de sistemas, telemática y afines","Ingeniería industrial y afines","Matemáticas, estadística y afines","Psicología"],"links":[["Consejería académica","https://mediouniversitario.konradlorenz.edu.co/consejeria-academica/"]],"note":""},{"n":"Fundación Universitaria Los Libertadores","s":"Los Libertadores","g":2,"alias":"","src":0,"a":["Administración","Ciencia política, relaciones internacionales","Comunicación social, periodismo y afines","Contaduría pública","Derecho y afines","Diseño","Economía","Educación","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Matemáticas, estadística y afines","Psicología","Publicidad y afines","Sin clasificar"],"links":[["Bienestar universitario","https://www.ulibertadores.edu.co/bienestar-universitario/"]],"note":""},{"n":"Fundación Universitaria del Área Andina","s":"Areandina","g":2,"alias":"","src":0,"a":["Administración","Comunicación social, periodismo y afines","Contaduría pública","Deportes, educación física y recreación","Derecho y afines","Diseño","Economía","Educación","Ingeniería biomédica y afines","Ingeniería de sistemas, telemática y afines","Ingeniería industrial y afines","Instrumentación quirúrgica","Medicina","Terapias"],"links":[["Orientación y permanencia","https://www.areandina.edu.co/servicios-al-estudiante/orientacion-y-permanencia-estudiantil"]],"note":""},{"n":"Corporación Unificada Nacional de Educación Superior","s":"CUN","g":2,"alias":"cun","src":0,"a":["Administración","Comunicación social, periodismo y afines","Contaduría pública","Diseño","Ingeniería agroindustrial, alimentos y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería química y afines","Publicidad y afines","Sin clasificar"],"links":[["Permanencia y bienestar","https://cun.edu.co/permanenciaybienestar/"]],"note":""},{"n":"Universidad Antonio Nariño","s":"UAN","g":2,"alias":"","src":0,"a":["Administración","Arquitectura y afines","Artes plásticas, visuales y afines","Artes representativas","Biología, microbiología y afines","Contaduría pública","Derecho y afines","Diseño","Economía","Educación","Enfermería","Ingeniería ambiental, sanitaria y afines","Ingeniería biomédica y afines","Ingeniería civil y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería eléctrica y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Medicina","Medicina veterinaria","Música","Odontología","Optometría, otros programas de ciencias de la salud","Psicología","Química y afines"],"links":[["Asesorías y orientación","https://www.uan.edu.co/component/content/article/asesorias-y-orientaciones-bienestar-universitario?Itemid=101&catid=233"]],"note":""},{"n":"Universidad Cooperativa de Colombia","s":"UCC","g":2,"alias":"","src":0,"a":["Administración","Comunicación social, periodismo y afines","Contaduría pública","Derecho y afines","Economía","Ingeniería ambiental, sanitaria y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Odontología","Psicología"],"links":[["Bienestar y experiencia","https://www.ucc.edu.co/bienestar-y-experiencia/Paginas/default.aspx"]],"note":""},{"n":"Fundación Universitaria Juan N. Corpas","s":"Corpas","g":2,"alias":"","src":0,"a":["Educación","Enfermería","Medicina","Música"],"links":[["Bienestar y salud","https://www.juanncorpas.edu.co/bienestar/salud/"]],"note":""},{"n":"Fundación Universitaria Cafam","s":"Unicafam","g":2,"alias":"","src":0,"a":["Administración","Contaduría pública","Deportes, educación física y recreación","Ingeniería administrativa y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Matemáticas, estadística y afines"],"links":[["Bienestar y trayectoria","https://www.unicafam.edu.co/index.php/bienestar-y-trayectoria/"]],"note":""},{"n":"Universidad ECCI","s":"ECCI","g":2,"alias":"","src":0,"a":["Administración","Contaduría pública","Deportes, educación física y recreación","Derecho y afines","Diseño","Economía","Enfermería","Ingeniería ambiental, sanitaria y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Ingeniería química y afines","Lenguas modernas, literatura, linguística y afines","Matemáticas, estadística y afines","Medicina","Otros programas asociados a bellas artes","Sin clasificar"],"links":[["Portal institucional","https://www.ecci.edu.co/"]],"note":"Busca Bienestar o tutorías dentro del portal."},{"n":"Fundación Universitaria para el Desarrollo Humano","s":"UNINPAHU","g":2,"alias":"inpahu","src":0,"a":["Administración","Artes plásticas, visuales y afines","Bibliotecología, otros de ciencias sociales y humanas","Comunicación social, periodismo y afines","Ingeniería de sistemas, telemática y afines","Ingeniería industrial y afines","Salud pública"],"links":[["Bienestar institucional","https://uninpahu.edu.co/bienestar-universitario/"]],"note":""},{"n":"Fundación Universitaria Compensar","s":"UCompensar","g":2,"alias":"","src":0,"a":["Administración","Artes plásticas, visuales y afines","Diseño","Educación","Ingeniería biomédica y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Matemáticas, estadística y afines"],"links":[["Consejería psicosocial","https://ucompensar.edu.co/preguntas-frecuentes/que-debo-hacer-si-requiero-de-una-consejeria-psicosocial/"]],"note":""},{"n":"Fundación Universitaria Agraria de Colombia","s":"UNIAGRARIA","g":2,"alias":"","src":0,"a":["Administración","Contaduría pública","Derecho y afines","Ingeniería agroindustrial, alimentos y afines","Ingeniería ambiental, sanitaria y afines","Ingeniería civil y afines","Ingeniería industrial y afines","Ingeniería mecánica y afines","Medicina veterinaria","Zootecnia"],"links":[["Medio universitario","https://uniagraria.edu.co/es/unidad-del-medio-universitario/"]],"note":""},{"n":"Universitaria Agustiniana","s":"UNIAGUSTINIANA","g":2,"alias":"","src":0,"a":["Ingeniería de sistemas, telemática y afines"],"links":[["Portal institucional","https://www.uniagustiniana.edu.co/"]],"note":"Apertura pendiente de confirmar. Contacta a la coordinación de tu programa o consulta los canales de Atenea."},{"n":"Universidad de San Buenaventura (Bogotá)","s":"USB Bogotá","g":2,"alias":"","src":0,"a":["Administración","Ciencia política, relaciones internacionales","Contaduría pública","Derecho y afines","Educación","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería mecánica y afines","Lenguas modernas, literatura, linguística y afines","Otras ingenierías","Psicología","Sin clasificar"],"links":[["Bienestar institucional","https://www.usbbog.edu.co/bienestar-institucional/"]],"note":""},{"n":"Fundación Universitaria San Mateo","s":"San Mateo","g":2,"alias":" San Mateo Educación Superior","src":0,"a":["Administración","Contaduría pública","Diseño","Ingeniería ambiental, sanitaria y afines","Ingeniería de sistemas, telemática y afines","Ingeniería electrónica, telecomunicaciones y afines","Ingeniería industrial y afines","Otros programas asociados a bellas artes"],"links":[["Permanencia y graduación","https://www.sanmateo.edu.co/permanencia_graduacion.html"]],"note":""},{"n":"Fundación Universitaria Sanitas","s":"Unisanitas","g":2,"alias":"","src":0,"a":["Enfermería","Psicología"],"links":[["Retención y acompañamiento","https://www.unisanitas.edu.co/es/retencion-acompanamiento"]],"note":""},{"n":"Escuela Colombiana de Rehabilitación","s":"ECR","g":2,"alias":" Fundación Escuela Colombiana de Rehabilitación","src":0,"a":["Administración","Diseño","Terapias"],"links":[["Bienestar universitario","https://www.ecr.edu.co/bienestar-universitario/"]],"note":""},{"n":"Fundación Universitaria Empresarial de la CCB","s":"Uniempresarial","g":2,"alias":"camara comercio bogota Fundación Universitaria Empresarial de la Cámara de Comercio de Bogotá","src":0,"a":["Administración","Diseño","Economía","Ingeniería de sistemas, telemática y afines","Ingeniería industrial y afines"],"links":[["Portal estudiantil","https://uniempresarial.edu.co/estudiantes/"]],"note":"Busca Bienestar o tutorías dentro del portal."},{"n":"Fundación Universitaria Monserrate","s":"Unimonserrate","g":2,"alias":"","src":0,"a":["Administración","Contaduría pública","Educación","Filosofía, teología y afines","Ingeniería de sistemas, telemática y afines","Ingeniería química y afines","Sociología, trabajo social y afines"],"links":[["Bienestar","https://unimonserrate.edu.co/bienestar-4/"]],"note":""},{"n":"Institución Universitaria Colombo Americana","s":"ÚNICA","g":2,"alias":"","src":0,"a":["Educación"],"links":[["Bienestar","https://unica.edu.co/comunidad-unica/bienestar"]],"note":""},{"n":"Universidad de Ciencias Aplicadas y Ambientales","s":"U.D.C.A","g":2,"alias":"UDCA","src":0,"a":["Administración","Biología, microbiología y afines","Contaduría pública","Deportes, educación física y recreación","Derecho y afines","Enfermería","Geología, otros programas de ciencias naturales","Ingeniería administrativa y afines","Ingeniería agronómica, pecuaria y afines","Ingeniería ambiental, sanitaria y afines","Medicina","Medicina veterinaria","Química y afines","Zootecnia"],"links":[["Bienestar y desarrollo humano","https://www.udca.edu.co/bienestar-y-desarrollo-humano/"]],"note":""},{"n":"Fundación Universitaria Horizonte","s":"UniHorizonte","g":2,"alias":"","src":0,"a":["Ingeniería industrial y afines"],"links":[["Bienestar universitario","https://unihorizonte.edu.co/soy-generacion-h/bienestar-universitario"]],"note":""},{"n":"Fundación de Educación Superior Nueva América","s":"FESNA","g":2,"alias":"","src":0,"a":["Administración","Contaduría pública"],"links":[["Bienestar institucional","https://www.nuevaamerica.edu.co/bienestar/"]],"note":""},{"n":"Politécnico Internacional","s":"PI","g":3,"alias":" Politécnico Internacional Institución de Educación Superior","src":1,"a":["Atención integral a la primera infancia"],"links":[["Servicios estudiantiles","https://politecnicointernacional.edu.co/bienestar-universitario/"]],"note":""},{"n":"Corporación Tecnológica Industrial Colombiana","s":"TEINCO","g":2,"alias":"","src":0,"a":["Administración","Contaduría pública","Ingeniería de sistemas, telemática y afines","Ingeniería mecánica y afines","Sin clasificar"],"links":[["Bienestar estudiantil","https://teinco.edu.co/nuestra-institucion/bienestar-estudiantil/"]],"note":""},{"n":"Corporación Internacional para el Desarrollo Educativo","s":"CIDE","g":2,"alias":"","src":0,"a":["Diseño"],"links":[["Bienestar","https://cide.edu.co/bienestar"]],"note":""},{"n":"Fundación Tecnológica Autónoma de Bogotá","s":"FABA","g":2,"alias":"","src":0,"a":["Administración","Medicina","Sin clasificar"],"links":[["Portal institucional","https://www.faba.edu.co/"]],"note":"Canal general. Pregunta por Bienestar o el área de apoyo de tu sede."},{"n":"Fundación Politécnico Minuto de Dios","s":"TecMD","g":2,"alias":"tec md","src":0,"a":["Administración","Ingeniería de sistemas, telemática y afines"],"links":[["Bienestar institucional","https://tecmd.edu.co/bienestar/"]],"note":""},{"n":"Corporación de Educación Tecnológica Colsubsidio – Airbus Group","s":"CET Colsubsidio","g":3,"alias":"tec alianza airbus Colsubsidio Educación Tecnológica Colsubsidio","src":2,"a":[],"links":[["Portal de beneficios","https://cetcolsubsidio.edu.co/noticias/beneficios"]],"note":"Busca Bienestar o tutorías dentro del portal."},{"n":"CESDE (Sede Bogotá)","s":"CESDE","g":3,"alias":"","src":1,"a":["Sistemas","Asistencia administrativa","Asesoría comercial y servicios"],"links":[["Bienestar","https://bienestar.cesde.edu.co/"]],"note":""},{"n":"Kuepa Edutech","s":"Kuepa","g":3,"alias":" Kuepa IETDH","src":1,"a":["Mercadeo y ventas"],"links":[["Portal estudiantil","https://www.kuepa.com/soy-estudiante"]],"note":"Busca Bienestar o tutorías dentro del portal."},{"n":"Instituto Tecnisistemas","s":"Tecnisistemas","g":3,"alias":"","src":1,"a":["Cocina","Auxiliar contable","Enfermería"],"links":[["Consultar sedes","https://institutotecnisistemas.edu.co/sedes"]],"note":"Canal general. Pregunta por Bienestar o el área de apoyo de tu sede."},{"n":"FEE Estudio Empresarial","s":"FEE","g":3,"alias":"","src":1,"a":[],"links":[["Portal estudiantil","https://fee.edu.co/estudiantes/"]],"note":"Busca Bienestar o tutorías dentro del portal."},{"n":"Centro de Educación para el Trabajo Cafam","s":"CET Cafam","g":3,"alias":"","src":1,"a":["Electrónica"],"links":[["Formación técnica laboral","https://www.cafam.com.co/personas/educacion/tecnicos-laborales"]],"note":""}],refUrls=["https://datosabiertos.bogota.gov.co/dataset/beneficiarios-jovenes-a-la-e","https://www.agenciaatenea.gov.co/convocatorias/jovenes-la-e-formacion-para-el-trabajo-convocatoria-1","https://agenciaatenea.gov.co/sites/default/files/2025-08/L30_EP_Lineamiento_Aspirantes_Programa_Jovenes_E_Capitulo_EFT_Primera_Convocatoria_V3.pdf#page=18","https://www.agenciaatenea.gov.co/convocatorias/convocatoria-jovenes-la-e-6-educacion-superior-en-instituciones-privadas","https://www.agenciaatenea.gov.co/convocatorias/convocatoria-jovenes-la-e-6-educacion-superior-en-instituciones-publicas"]
 const groupNames=['Todas','Públicas','Privadas','Técnica / ETDH']
 let sector=0,dirAll=false
-function support(context=false){return `<section class="network"><div class="tag">Canales de apoyo · cobertura por confirmar</div><h2>${context?'¿Te ayudaría otra explicación?':'Apoyo en tu institución'}</h2><p>${context?'Este reto te costó en un intento anterior. Busca una tutoría y lleva tu pregunta. Los enlaces son canales publicados; confirma el servicio con tu sede.':'Encuentra orientación académica o de bienestar en tu institución. Los enlaces son canales publicados; confirma el servicio, los cupos y los horarios con tu sede.'}</p><button class="light" data-onclick="directory()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg>  Buscar mi institución</button><button class="soft" data-onclick="seek(${context?2:-1})"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-compass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> </svg>  Necesito apoyo</button><small>Despega no envía tus intentos ni tus resultados. El directorio solo abre enlaces públicos; no confirma servicios.</small></section>`}
+function support(context=false){return `<section class="network"><div class="tag">Canales de apoyo · cobertura por confirmar</div><h2>${context?'¿Te ayudaría otra explicación?':'Apoyo en tu institución'}</h2><p>${context?'Este reto te costó en un intento anterior. Busca una tutoría y lleva tu pregunta. Los enlaces son canales publicados; confirma el servicio con tu sede.':'Encuentra orientación académica o de bienestar en tu institución. Los enlaces son canales publicados; confirma el servicio, los cupos y los horarios con tu sede.'}</p><button class="light" data-onclick="directory()"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg>  Buscar mi institución</button><button class="soft" data-onclick="seek(${context?2:-1})"><svg aria-hidden="true" class="lucide lucide-compass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> </svg>  Necesito apoyo</button><small>Despega no envía tus intentos ni tus resultados. El directorio solo abre enlaces públicos; no confirma servicios.</small></section>`}
 const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
 function secureExternalURL(value){try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:'#'}catch{return '#'}}
-const outbound=(u,label)=>`<a href="${esc(secureExternalURL(u))}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(label)} <!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a>`
+const outbound=(u,label)=>`<a href="${esc(secureExternalURL(u))}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(label)} <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a>`
 function directory(){let d=el('directory');sector=0;dirAll=false
-markup(d).html=`<div class="dirHead"><div class="spread"><span class="tag">Despega · Bogotá y región</span><button class="icon soft" aria-label="Cerrar directorio" data-onclick="el('directory').close()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button></div><h2 id="dirTitle">Canales de apoyo institucional</h2><label for="dirQuery">Busca por nombre, sigla o área de estudio</label><div class="row"><input autofocus id="dirQuery" maxlength="100" type="text" inputmode="search" placeholder="Ej. Distrital, IBERO o Derecho" autocomplete="off" data-oninput="dirAll=false;filterDir()"><button class="soft" data-onclick="el('dirQuery').value='';sector=0;dirAll=false;filterDir();el('dirQuery').focus()">Limpiar</button></div><div class="row wrap" id="dirTabs">${groupNames.map((v,i)=>`<button class="chip" data-onclick="sector=${i};dirAll=false;filterDir()">${v} (${institutions.filter(r=>!i||r.g===i).length})</button>`).join('')}</div></div>
+markup(d).html=`<div class="dirHead"><div class="spread"><span class="tag">Despega · Bogotá y región</span><button class="icon soft" aria-label="Cerrar directorio" data-onclick="el('directory').close()"><svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button></div><h2 id="dirTitle">Canales de apoyo institucional</h2><label for="dirQuery">Busca por nombre, sigla o área de estudio</label><div class="row"><input autofocus id="dirQuery" maxlength="100" type="text" inputmode="search" placeholder="Ej. Distrital, IBERO o Derecho" autocomplete="off" data-oninput="dirAll=false;filterDir()"><button class="soft" data-onclick="el('dirQuery').value='';sector=0;dirAll=false;filterDir();el('dirQuery').focus()">Limpiar</button></div><div class="row wrap" id="dirTabs">${groupNames.map((v,i)=>`<button class="chip" data-onclick="sector=${i};dirAll=false;filterDir()">${v} (${institutions.filter(r=>!i||r.g===i).length})</button>`).join('')}</div></div>
 <div class="dirBody"><details class="scope"><summary>Fuentes y alcance · 14 dic 2026</summary><p>La selección corresponde al listado de convenios actuales facilitado al proyecto el 14 de diciembre de 2026. Las fuentes públicas de cada ficha documentan antecedentes. Tener un enlace no confirma que el servicio esté abierto, tenga cupos o atienda a tu programa. Confirma servicios, requisitos y horarios con tu sede.</p><p><strong>Cómo leer el estado:</strong> «Enlace institucional» indica que existe una fuente pública; «Canal general» indica un portal o área que puede orientar; «Sin verificar» indica que la apertura o el servicio está pendiente de confirmación.</p><p>La búsqueda por área usa registros históricos. Una coincidencia no confirma que la institución ofrezca ese programa o una monitoría para el tema. Técnica / ETDH agrupa registros adicionales de formación para el trabajo. Las instituciones con beneficiarios se agrupan por sector, aunque también ofrezcan formación técnica.</p>${outbound(refUrls[0],'Datos abiertos de Jóvenes a la E')}${outbound(refUrls[1],'Formación para el trabajo · primera convocatoria')}${outbound(refUrls[3],'Oferta de instituciones privadas · convocatoria 6')}${outbound(refUrls[4],'Oferta de instituciones públicas · convocatoria 6')}</details><p class="dirCount" role="status" id="dirCount"></p><div id="dirRows"></div><details id="dirHelp"><summary>¿No encuentras tu institución o servicio?</summary><p>En el portal de tu institución busca «monitorías», «tutorías» o «Bienestar». Pregunta en la coordinación del programa por la ruta de tu sede. Para verificar participación y oferta, consulta a Atenea.</p>${outbound('https://agenciaatenea.gov.co/convocatorias','Convocatorias de Atenea')}</details><small>La búsqueda funciona sin internet. Abrir un portal externo requiere conexión y no comparte tus respuestas.</small></div>`
 openAccessibleDialog(d,el('dirQuery'));filterDir();d.scrollTop=0}
 function dirState(r){let note=r.note||'';if(r.links.some(([,url])=>/cafam\.com\.co/i.test(url)))return ['Acceso por confirmar','warn'];if(/Apertura pendiente/i.test(note))return ['Sin verificar','warn'];if(/Canal general|Busca Bienestar/i.test(note))return ['Canal general','general'];return ['Enlace institucional','ok']}
-function filterDir(){let query=norm(el('dirQuery').value),terms=query.split(' ').filter(Boolean)
-let rs=institutions.filter(r=>!sector||r.g===sector).map(r=>{let name=norm([r.s,r.n,r.alias].join(' ')),areas=norm(r.a.join(' ')),key=name+' '+areas;return {r,score:norm(r.s)===query?0:name.includes(query)?1:2,ok:terms.every(t=>key.includes(t))}}).filter(v=>v.ok).sort((a,b)=>a.score-b.score||a.r.n.localeCompare(b.r.n,'es'))
-Array.from(el('dirTabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===sector))
-el('dirCount').textContent=rs.length?rs.length+' de '+institutions.length+' registros · canales por confirmar · dic 2026':'Sin coincidencias. Prueba otra sigla o elimina el filtro.'
-el('dirHelp').open=!rs.length
+let directoryIndex
+function filterDir(){
+ const field=el('dirQuery'),tabs=el('dirTabs'),count=el('dirCount'),help=el('dirHelp'),rows=el('dirRows')
+ if(!field||!tabs||!count||!help||!rows)return
+ const query=norm(field.value),terms=query.split(' ').filter(Boolean)
+ directoryIndex??=institutions.map(r=>{
+  const name=norm([r.s,r.n,r.alias].join(' '))
+  return {r,name,code:norm(r.s),search:name+' '+norm(r.a.join(' '))}
+ })
+ const rs=directoryIndex.filter(({r,search})=>(!sector||r.g===sector)&&terms.every(term=>search.includes(term)))
+  .map(({r,name,code})=>({r,score:code===query?0:name.includes(query)?1:2}))
+  .sort((a,b)=>a.score-b.score||a.r.n.localeCompare(b.r.n,'es'))
+
+Array.from(tabs.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===sector))
+count.textContent=rs.length?rs.length+' de '+institutions.length+' registros · canales por confirmar · dic 2026':'Sin coincidencias. Prueba otra sigla o elimina el filtro.'
+help.open=!rs.length
 let shown=dirAll?rs:rs.slice(0,12)
-markup(el('dirRows')).html=shown.map(({r,score})=>{let [state,cls]=dirState(r);return `<article class="dirRow"><div class="spread"><span class="tag">${esc(r.s)}</span><span class="status ${cls}">${state}</span></div><small>${groupNames[r.g]}</small><h3>${esc(r.n)}</h3>${score===2?`<small>Área del registro histórico · ${esc(r.a.filter(a=>terms.some(t=>norm(a).includes(t))).slice(0,2).join(' · '))}</small>`:''}<div class="links">${r.links.map(([label,u])=>outbound(u,label)).join('')}</div>${state==='Acceso por confirmar'?'<small>El sitio puede pedir una verificación. Si no abre, busca Formación técnica desde el portal de Cafam.</small>':r.note?`<small>${esc(r.note)}</small>`:''}<details><summary>Ver antecedentes y áreas</summary><p>${r.src===0?'Beneficiarios registrados · 30 sep 2026':'Oferta de formación para el trabajo · 2025'}</p>${outbound(refUrls[r.src],'Consultar fuente histórica')}<p>${r.a.length?esc(r.a.join(' · ')):'Sin área publicada en el corte consultado.'}</p></details></article>`}).join('')+(rs.length>12?`<button class="soft dirMore" data-onclick="dirAll=${!dirAll};filterDir()">${dirAll?'Ver menos':`Ver las ${rs.length} instituciones`}</button>`:'')
-markExternalLinks(el('dirRows'));el('directory').scrollTop=0}
+markup(rows).html=shown.map(({r,score})=>{let [state,cls]=dirState(r);return `<article class="dirRow"><div class="spread"><span class="tag">${esc(r.s)}</span><span class="status ${cls}">${state}</span></div><small>${groupNames[r.g]}</small><h3>${esc(r.n)}</h3>${score===2?`<small>Área del registro histórico · ${esc(r.a.filter(a=>terms.some(t=>norm(a).includes(t))).slice(0,2).join(' · '))}</small>`:''}<div class="links">${r.links.map(([label,u])=>outbound(u,label)).join('')}</div>${state==='Acceso por confirmar'?'<small>El sitio puede pedir una verificación. Si no abre, busca Formación técnica desde el portal de Cafam.</small>':r.note?`<small>${esc(r.note)}</small>`:''}<details><summary>Ver antecedentes y áreas</summary><p>${r.src===0?'Beneficiarios registrados · 30 sep 2026':'Oferta de formación para el trabajo · 2025'}</p>${outbound(refUrls[r.src],'Consultar fuente histórica')}<p>${r.a.length?esc(r.a.join(' · ')):'Sin área publicada en el corte consultado.'}</p></details></article>`}).join('')+(rs.length>12?`<button class="soft dirMore" data-onclick="dirAll=${!dirAll};filterDir()">${dirAll?'Ver menos':`Ver las ${rs.length} instituciones`}</button>`:'')
+markExternalLinks(rows);el('directory').scrollTop=0}
 function picks(i){return [goals[i],i?'Explicar una idea con mis palabras':'Resolver un problema paso a paso','Practicar sin consultar apuntes']}
 function skill(q){if(q.id.startsWith("bio-"))return "Microbiología · Clasificación";if(q.subject)return q.subject+" · "+modes[q.mode];return ['rc-1','rc-3','base0'].includes(q.id)?'Calcular cambios':['rc-2','base1'].includes(q.id)?'Relacionar cantidades':['la-1','base2'].includes(q.id)?'Identificar argumentos':'Interpretar un texto'}
-function grouped(qs){return [...new Set(qs.map(skill))].map(k=>`<h2 style="margin-top:20px">${k}</h2>${qs.filter(q=>skill(q)===k).map(q=>`<div class="note"><small>${isNew(q)?'Nueva · sin valorar':(due(q)<=Date.now()?'Disponible · ':'')+stamp(due(q))}</small>${q.tema||q.pregunta}</div>`).join('')}`).join('')}
 function reviewCard(q){const c=s.cards[q.id];return c?{...c,due:new Date(c.due),last_review:c.last_review?new Date(c.last_review):undefined}:FSRS.createEmptyCard()}
 function focusPage(){let a=s.active;if(!a)return freeFocus()
 if(a.index>=a.ids.length)return finish()
@@ -6083,7 +5906,7 @@ options=[1,2,3,4].map(r=>scheduler.next({...c,due:new Date(c.due),last_review:c.
 return `<div class="studio practice">${panel(a)}<section class="box" id="relax" ${a.rest?'':'hidden'}><h1>Un momento para ti</h1><p>Descansa la vista. Tu respuesta está guardada y puedes volver cuando quieras.</p></section><section id="task" class="box" ${a.rest?'hidden':''}>${a.show?'':message()}<p class="tag">Paso 2 de 3 · Responde de memoria</p><div class="spread"><span class="tag">${names[routeOf(q)]}</span><small>Pregunta ${a.index+1} de ${a.ids.length}</small></div>${bar(a.index+1,a.ids.length,'Avance de la sesión')}<h1 class="question">${q.pregunta}</h1>${q.subject?`<p>${hints[q.mode]}</p>`:""}
 ${a.hint?`<div class="note"><strong>Pista</strong><p>${q.pista}</p></div>`:''}<label for="answer">${a.ctx===2?'Modo rápido · Una palabra, idea o fórmula':'Responde de memoria'}</label><textarea id="answer" maxlength="6000" ${a.show?'readonly':''} placeholder="Escribe lo que recuerdes…" data-oninput="this.setCustomValidity('');s.active.text=this.value;save()">${esc(a.text)}</textarea>
 ${a.ctx===2?'':a.show?(a.explain?`<div class="note">${esc(a.explain)}</div>`:''):`<details class="mini" ${a.explain?'open':''}><summary>Explícaselo a un compañero · opcional</summary><textarea aria-label="Explicación en tus palabras" data-oninput="s.active.explain=this.value;save()">${esc(a.explain)}</textarea></details><div class="mini"><div class="label">¿Qué confianza tienes en tu respuesta?</div><div class="row wrap">${['Baja','Media','Alta'].map(v=>`<button class="chip" aria-pressed="${a.conf===v}" data-onclick="s.active.conf=this.textContent;save();for(let b of this.parentNode.children)b.setAttribute('aria-pressed',b===this)">${v}</button>`).join('')}</div></div>`}
-${a.show&&!q.explicacion?`<div class="note" id="solution" tabindex="-1"><strong>Completa tu referencia</strong><p>Consulta tus apuntes y escribe la solución antes de valorar tu intento.</p><textarea aria-label="Explicación de referencia" id="reference" maxlength="12000" data-oninput="s.active.reference=this.value;save()" required>${esc(a.reference)}</textarea><button class="primary" data-onclick="addReference()">Guardar referencia</button></div>`:a.show?`<div id="solution" tabindex="-1" class="note green"><strong>Compara tu respuesta</strong><p>${q.explicacion}</p>${q.fuente?'<small>Fuente · '+q.fuente+'</small>':''}${validFragment(q.fragmento)?'<p><button type="button" class="soft" data-onclick="showQuestionSource()">Ver fragmento original</button></p>':''}</div><section class="note selfCheck"><h3>Autoevaluación rápida</h3><ul><li>¿Usé la idea o el método correcto?</li><li>¿Puedo explicarlo con mis palabras?</li></ul></section>${q.id.startsWith('bio-')?sourceLink:''}${s.hard?.[q.id]?support(true):''}<h2>¿Cómo te fue?</h2><p>Valora cuánto recordaste. Debajo de cada opción verás cuándo podrías volver a repasar.</p><div class="grid rates">${['Olvidé','Me costó','Bien','Fácil'].map((t,j)=>`<button class="soft" data-onclick="rate(${j})">${t} · ${duration(options[j].due)}<small>${stamp(options[j].due)}</small></button>`).join('')}</div>`:`<div class="spread answerActions"><button data-onclick="s.active.hint=!s.active.hint;s.active.usedHint||=s.active.hint;go(1);el('task').scrollIntoView()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-lightbulb" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /> </svg>  ${a.hint?'Ocultar pista':'Pedir pista'}</button><button class="primary" data-onclick="reveal()">Comparar con explicación</button><button class="soft" data-onclick="s.active.skipped=!el('answer').value.trim();s.active.text=s.active.skipped?'No lo recuerdo':el('answer').value.trim();reveal()">No lo recuerdo</button></div>`}
+${a.show&&!q.explicacion?`<div class="note" id="solution" tabindex="-1"><strong>Completa tu referencia</strong><p>Consulta tus apuntes y escribe la solución antes de valorar tu intento.</p><textarea aria-label="Explicación de referencia" id="reference" maxlength="12000" data-oninput="s.active.reference=this.value;save()" required>${esc(a.reference)}</textarea><button class="primary" data-onclick="addReference()">Guardar referencia</button></div>`:a.show?`<div id="solution" tabindex="-1" class="note green"><strong>Compara tu respuesta</strong><p>${q.explicacion}</p>${q.fuente?'<small>Fuente · '+q.fuente+'</small>':''}${validFragment(q.fragmento)?'<p><button type="button" class="soft" data-onclick="showQuestionSource()">Ver fragmento original</button></p>':''}</div><section class="note selfCheck"><h3>Autoevaluación rápida</h3><ul><li>¿Usé la idea o el método correcto?</li><li>¿Puedo explicarlo con mis palabras?</li></ul></section>${q.id.startsWith('bio-')?sourceLink:''}${s.hard?.[q.id]?support(true):''}<h2>¿Cómo te fue?</h2><p>Valora cuánto recordaste. Debajo de cada opción verás cuándo podrías volver a repasar.</p><div class="grid rates">${['Olvidé','Me costó','Bien','Fácil'].map((t,j)=>`<button class="soft" data-onclick="rate(${j})">${t} · ${duration(options[j].due)}<small>${stamp(options[j].due)}</small></button>`).join('')}</div>`:`<div class="spread answerActions"><button data-onclick="s.active.hint=!s.active.hint;s.active.usedHint||=s.active.hint;go(1);el('task').scrollIntoView()"><svg aria-hidden="true" class="lucide lucide-lightbulb" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /> </svg>  ${a.hint?'Ocultar pista':'Pedir pista'}</button><button class="primary" data-onclick="reveal()">Comparar con explicación</button><button class="soft" data-onclick="s.active.skipped=!el('answer').value.trim();s.active.text=s.active.skipped?'No lo recuerdo':el('answer').value.trim();reveal()">No lo recuerdo</button></div>`}
 ${!a.show&&!a.feedback?`<details class="why"><summary>Por qué responder de memoria</summary>${pill('intentar')}</details>`:''}<details class="why"><summary>Mi meta</summary>${esc(a.goal)}</details><button style="margin:20px auto 0" data-onclick="go(5)">Cerrar sesión de estudio</button></section></div>`}
 function reveal(){if(!s.active||s.active.show)return;if(!s.active.text?.trim()){el('answer').setCustomValidity('Escribe primero una idea o un número.');el('answer').reportValidity();return}s.active.show=true;go(1);el('solution')?.focus()}
 function rate(j){
@@ -6182,7 +6005,6 @@ function progress(){
  <details class="reviewGroup"><summary>¿Dónde se guarda?</summary><p>${shared||storageMode==='session'?'Modo temporal. El avance puede perderse al cerrar la ventana.':storageMode==='memory'?'Este navegador bloqueó el guardado. Si cierras la página, se pierde el avance.':'Tu avance se guarda en este navegador. Abre el mismo archivo desde la misma ubicación y usa el mismo perfil para continuar.'}</p><p>${location.protocol==='file:'?'Mover el HTML, cambiar de navegador o borrar sus datos puede ocultar el avance. ':''}Puedes descargar una copia para conservar una constancia.</p><button class="soft" data-onclick="exportData()">Descargar mi registro</button></details></section>`
 }
 function pauseFree(){if(s.block?.end){s.block.left=remaining(s.block);s.block.end=0}}
-function helpOnce(n){if(n===1)return;let k=n===1&&s.active?'practice':n,txt={practice:'Escribe tu intento antes de comparar. Usa la pista si te atascas.',7:'Revisa cada reto antes de guardarlo. Puedes editar las preguntas y las soluciones.',2:'Las fechas se ajustan con cada valoración. Los retos disponibles aparecen primero.',3:'Aquí podrás retomar las dificultades y consultar tus reflexiones.'}[k];if(!txt||s.seen?.[k])return;let target=k==='practice'?el('task'):main.querySelector('.box');if(!target)return;insertMarkup(target,'afterbegin',`<div class="note spread" style="font-size:14px;margin-top:0"><span>${txt}</span><button class="soft" data-onclick="s.seen??={};s.seen['${k}']=true;save();this.parentNode.remove()">Entendido</button></div>`)}
 
 const modes=['Conceptos y procesos','Lectura y argumentación','Resolución y método'],hints=['Relaciona el concepto con su función o causa.','Identifica la idea central y piensa en un ejemplo.','Elige una estrategia y justifica cada paso antes de calcular.']
 function hydrate(){migrate();lists.length=names.length=goals.length=2;lists.push(bio);names.push('Microbiología');goals.push('Distinguir bacterias, levaduras y virus');for(const [routeIndex,r] of (s.routes||[]).entries()){
@@ -6192,7 +6014,6 @@ function hydrate(){migrate();lists.length=names.length=goals.length=2;lists.push
 }all.splice(0,all.length,...lists.flat());for(let q of all)if(!q.explicacion&&s.refs?.[q.id])q.explicacion=esc(s.refs[q.id])}
 const routeOf=q=>lists.findIndex(l=>l.includes(q))
 function available(q){return isRetry(q)||isDue(q)||isNew(q)}
-function shortPractice(){if(s.active)return go(1);prepare(lists.length-1);draft.limit=2;draft.ctx=2;draft.min=10;draft.goal='Practicar '+(draft.i===2?'Microbiología':s.routes[draft.i-3].name)+' en diez minutos';go(4)}
 function hardPractice(){if(s.active)return go(1);let qs=all.filter(q=>s.hard?.[q.id]&&available(q)).sort((a,b)=>due(a)-due(b)).slice(0,3);if(!qs.length)return go(2);pauseFree();s.active={i:routeOf(qs[0]),ids:qs.map(q=>q.id),index:0,goal:'Revisar mis dificultades',rev:true,min:5,end:Date.now()+300000};go(1)}
 let staged=[],method=0
 const readingCriteria=[
@@ -6471,11 +6292,11 @@ function finishFreeFocus(){
 function freeFocus(){s.block??={min:25,left:1500000,end:0,ids:[],index:0,free:true};return `<div class="studio">${panel(s.block)}<section id="task" class="box" ${s.block.rest?'hidden':''}><h1>Bloque de enfoque</h1><p>Ajusta el tiempo, elige un sonido si te ayuda y trabaja en una tarea a la vez.</p><button class="soft" data-onclick="${reading?'go(10)':'openReading()'}">${reading?'Volver a la lectura':'Leer mis apuntes'}</button><div class="row wrap">${[10,25,40].map(m=>`<button class="chip" aria-pressed="${s.block.min===m}" data-onclick="if(!s.block.end||confirm('¿Cambiar la duración y reiniciar el reloj?'))block(${m})">${m} min</button>`).join('')}</div><h2 class="space">Practicar con retos</h2><label for="focusSubject">Materia</label><select id="focusSubject" style="margin-bottom:15px"><option value="">Elige una materia</option>${matterOptions(Number.isInteger(s.history[0]?.i)&&!isExampleMatter(s.history[0].i)?s.history[0].i:null)}</select><p id="focusSubjectHint" role="status">Puedes iniciar el reloj libre sin elegir una materia.</p>${energyButtons()}<button class="soft" data-onclick="finishFreeFocus()">Cerrar bloque libre</button></section><section class="box" id="relax" ${s.block.rest?'':'hidden'}><h2>Descansa un momento</h2><p>El reloj de Focus se conserva. Vuelve cuando quieras.</p></section></div>`}
 function startStudyWriter(mode){
  writerMode=mode
- try{expectedData=localStorage.getItem(key);expectedMode=localStorage.getItem(sharedKey);shared=expectedMode==='1'}catch{}
+ try{expectedData=localStorage.getItem(key);expectedMode=localStorage.getItem(sharedKey);shared=expectedMode==='1'}catch{writerMode='session'}
  s=readState()
- storageMode=storageWarn?'memory':shared||mode==='session'?'session':'persistent'
+ storageMode=storageWarn?'memory':shared||writerMode==='session'?'session':'persistent'
  if(storageWarn)el('warn').textContent=storageWarn
- else if(mode==='session')el('warn').textContent='Guardado temporal. Este navegador conserva los cambios en esta pestaña. Descarga tu registro antes de cerrarla.'
+ else if(writerMode==='session')el('warn').textContent=temporaryStorageMessage
  hydrate();updatePrivacyBar();go(0)
 }
 function renderWriterUnavailable(){
@@ -6500,25 +6321,11 @@ function startProtectedStudy(){
  }).catch(()=>{if(writerMode==='starting')startStudyWriter('session')})
 }
 window.addEventListener('pagehide',()=>{
+ stopClock();stopSound()
+ if(view===1&&pauseStudyClock())save()
  if(!releaseWriter)return
  writerMode='blocked';releaseWriter();releaseWriter=null
 })
 window.addEventListener('pageshow',event=>{if(event.persisted&&writerMode==='blocked')location.reload()})
-startProtectedStudy()
+if(main&&document.querySelector('nav')&&document.querySelector('footer')&&['warn','privacy','privacyBar','directory'].every(el))startProtectedStudy()
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

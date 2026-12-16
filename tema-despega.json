@@ -1,0 +1,47 @@
+{
+  "version": 3,
+  "nombre": "Despega · Horizonte",
+  "referencia": {
+    "origen": "Dos capturas de Academia Atenea aportadas para revisión",
+    "patrones": [
+      "Jerarquía clara entre acción principal, exploración y progreso",
+      "Contraste entre un bloque destacado y superficies claras",
+      "Acciones visibles y tarjetas agrupadas por intención"
+    ]
+  },
+  "adaptacion": {
+    "identidad": "Ilustración propia de Despega, índigo profundo, violeta ciruela y verde petróleo.",
+    "escritorio": "Acción principal y resumen local en dos columnas; navegación horizontal.",
+    "movil": "Acción principal primero, resumen debajo y navegación inferior.",
+    "progreso": "Repasos disponibles y preguntas propias valoradas en el navegador.",
+    "relieve": "Bordes con bisel, sombras de apoyo y luz lateral. El avión y las tarjetas conservan el relieve en reposo.",
+    "movimiento": "Vuelo y estela breves al abrir Inicio. Reacción al foco, al cursor y al toque solo si se permite el movimiento."
+  },
+  "tokens": {
+    "fondo": "#F6F5FA",
+    "superficie": "#FFFFFF",
+    "tinta": "#191A37",
+    "secundario": "#474B66",
+    "borde": "#D9D7E7",
+    "indigo": "#1B204E",
+    "indigoTexto": "#F4F2FF",
+    "violeta": "#5B3396",
+    "violetaFuerte": "#492478",
+    "lavanda": "#EDE7F7",
+    "menta": "#DDF3ED",
+    "petroleo": "#07574F",
+    "amarillo": "#F8D98C",
+    "foco": "#4A297D",
+    "radio": "20px",
+    "radioHero": "28px",
+    "sombra": "0 8px 30px #24213D0D",
+    "espacio": "18px",
+    "canto": "#CFC8E0",
+    "luzBorde": "#FFFFFF",
+    "luzVioleta": "#B89BF6",
+    "luzMenta": "#65CBB6",
+    "baseBoton": "#3C2265",
+    "baseHero": "#B88730",
+    "sombraRelieve": "0 12px 28px #24213D16"
+  }
+}

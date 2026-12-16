@@ -153,3 +153,11 @@ button.soft{border:1px solid #dcd5fa}
 .readingGuide cite{display:block;font-style:normal;font-size:.83rem;font-weight:700;color:#44318b}
 #exampleLabel{background:#fff5dc;border:1px solid #edce8b;color:#42321f}
 
+
+.questionSource{max-width:min(42rem,calc(100% - 2rem));max-height:85dvh;padding:clamp(16px,4vw,28px);border:1px solid #d9d1ef;border-radius:16px;background:#fff;color:#242044;overflow:auto;box-shadow:0 24px 64px #15102b55}
+.questionSource::backdrop{background:#16143999}
+.questionSource blockquote{margin:12px 0;padding:10px;border-inline-start:3px solid #6651bb;background:#f4f0fd;white-space:pre-wrap;overflow-wrap:anywhere}
+.questionSource details{margin-bottom:16px}
+.sourceDocument{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.readingGuide section>button{margin-top:6px}
+

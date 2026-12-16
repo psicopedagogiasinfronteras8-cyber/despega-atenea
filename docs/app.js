@@ -5747,7 +5747,7 @@ options=[1,2,3,4].map(r=>scheduler.next({...c,due:new Date(c.due),last_review:c.
 return `<div class="studio practice">${panel(a)}<section class="box" id="relax" ${a.rest?'':'hidden'}><h1>Un momento para ti</h1><p>Descansa la vista. Tu respuesta está guardada y puedes volver cuando quieras.</p></section><section id="task" class="box" ${a.rest?'hidden':''}>${a.show?'':message()}<div class="spread"><span class="tag">${names[routeOf(q)]}</span><small>Reto ${a.index+1} de ${a.ids.length}</small></div>${bar(a.index+1,a.ids.length,'Avance de la sesión')}<h1 class="question">${q.pregunta}</h1>${q.subject?`<p>${hints[q.mode]}</p>`:""}
 ${a.hint?`<div class="note">${q.pista}</div>`:''}<label for="answer">${a.ctx===2?'Modo rápido · Una palabra, idea o fórmula':'Responde de memoria'}</label><textarea id="answer" maxlength="6000" ${a.show?'readonly':''} placeholder="Escribe lo que recuerdes…" oninput="this.setCustomValidity('');s.active.text=this.value;save()">${esc(a.text)}</textarea>
 ${a.ctx===2?'':a.show?(a.explain?`<div class="note">${esc(a.explain)}</div>`:''):`<details class="mini" ${a.explain?'open':''}><summary>Explícaselo a un compañero · opcional</summary><textarea aria-label="Explicación en tus palabras" oninput="s.active.explain=this.value;save()">${esc(a.explain)}</textarea></details><div class="mini"><div class="label">¿Qué confianza tienes en tu respuesta?</div><div class="row wrap">${['Baja','Media','Alta'].map(v=>`<button class="chip" aria-pressed="${a.conf===v}" onclick="s.active.conf=this.textContent;save();for(let b of this.parentNode.children)b.setAttribute('aria-pressed',b===this)">${v}</button>`).join('')}</div></div>`}
-${a.show&&!q.explicacion?`<div class="note" id="solution" tabindex="-1"><strong>Completa tu referencia</strong><p>Consulta tus apuntes y escribe la solución antes de valorar tu intento.</p><textarea aria-label="Explicación de referencia" id="reference" maxlength="12000" oninput="s.active.reference=this.value;save()" required>${esc(a.reference)}</textarea><button class="primary" onclick="addReference()">Guardar referencia</button></div>`:a.show?`<div id="solution" tabindex="-1" class="note green"><strong>Compara tu respuesta</strong><p>${q.explicacion}</p>${q.fuente?'<small>Fuente · '+q.fuente+'</small>':''}Comprueba si tu respuesta incluyó la idea y la razón que la sostiene.</div>${q.id.startsWith('bio-')?sourceLink:''}${s.hard?.[q.id]?support(true):''}<h2>¿Cómo te fue?</h2><p>Valora cuánto recordaste para fechar el próximo repaso.</p><div class="grid rates">${['Olvidé','Me costó','Bien','Fácil'].map((t,j)=>`<button class="soft" onclick="rate(${j})">${t} · ${duration(options[j].due)}<small>${stamp(options[j].due)}</small></button>`).join('')}</div>`:`<div class="spread answerActions"><button onclick="s.active.hint=!s.active.hint;s.active.usedHint||=s.active.hint;go(1);el('task').scrollIntoView()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-lightbulb" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /> </svg>  ${a.hint?'Ocultar pista':'Pedir pista'}</button><button class="primary" onclick="reveal()">Comparar con explicación</button><button class="soft" onclick="s.active.skipped=!el('answer').value.trim();s.active.text=s.active.skipped?'No lo recuerdo':el('answer').value.trim();reveal()">No lo recuerdo</button></div>`}
+${a.show&&!q.explicacion?`<div class="note" id="solution" tabindex="-1"><strong>Completa tu referencia</strong><p>Consulta tus apuntes y escribe la solución antes de valorar tu intento.</p><textarea aria-label="Explicación de referencia" id="reference" maxlength="12000" oninput="s.active.reference=this.value;save()" required>${esc(a.reference)}</textarea><button class="primary" onclick="addReference()">Guardar referencia</button></div>`:a.show?`<div id="solution" tabindex="-1" class="note green"><strong>Compara tu respuesta</strong><p>${q.explicacion}</p>${q.fuente?'<small>Fuente · '+q.fuente+'</small>':''}${validFragment(q.fragmento)?'<p><button type="button" class="soft" onclick="showQuestionSource()">Ver fragmento original</button></p>':''}Comprueba si tu respuesta incluyó la idea y la razón que la sostiene.</div>${q.id.startsWith('bio-')?sourceLink:''}${s.hard?.[q.id]?support(true):''}<h2>¿Cómo te fue?</h2><p>Valora cuánto recordaste para fechar el próximo repaso.</p><div class="grid rates">${['Olvidé','Me costó','Bien','Fácil'].map((t,j)=>`<button class="soft" onclick="rate(${j})">${t} · ${duration(options[j].due)}<small>${stamp(options[j].due)}</small></button>`).join('')}</div>`:`<div class="spread answerActions"><button onclick="s.active.hint=!s.active.hint;s.active.usedHint||=s.active.hint;go(1);el('task').scrollIntoView()"><!-- @license lucide-static v1.91.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-lightbulb" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /> </svg>  ${a.hint?'Ocultar pista':'Pedir pista'}</button><button class="primary" onclick="reveal()">Comparar con explicación</button><button class="soft" onclick="s.active.skipped=!el('answer').value.trim();s.active.text=s.active.skipped?'No lo recuerdo':el('answer').value.trim();reveal()">No lo recuerdo</button></div>`}
 ${!a.show&&!a.feedback?`<details class="why"><summary>Por qué responder de memoria</summary>${pill('intentar')}</details>`:''}<details class="why"><summary>Mi meta</summary>${esc(a.goal)}</details><button style="margin:20px auto 0" onclick="go(5)">Cerrar sesión de estudio</button></section></div>`}
 function reveal(){if(!s.active||s.active.show)return;if(!s.active.text?.trim()){el('answer').setCustomValidity('Escribe primero una idea o un número.');el('answer').reportValidity();el('answer').oninput=function(){this.setCustomValidity('');s.active.text=this.value;save()};return}s.active.show=true;go(1);el('solution')?.focus()}
 function rate(j){
@@ -5857,11 +5857,59 @@ function showReadingGuide(fromDraft=false){
   const excerpt=document.createElement(hit?'blockquote':'small')
   if(hit){const cite=document.createElement('cite');cite.textContent='Párrafo '+hit.paragraph+' · posible pista';excerpt.append(cite,document.createTextNode(hit.quote.slice(0,520)+(hit.quote.length>520?'…':'')))}
   else excerpt.textContent='Sin pista explícita detectada. Relee el documento y anota lo que puedas justificar.'
-  section.append(excerpt);area.append(section)
+  section.append(excerpt)
+  if(hit){
+   const create=document.createElement('button');create.type='button';create.className='soft';create.textContent='Crear pregunta desde este fragmento';
+   create.addEventListener('click',()=>questionFromFragment(question,hit,fromDraft));section.append(create)
+  }
+  area.append(section)
  }
  const transfer=document.createElement('section')
  transfer.innerHTML='<h3>Comprueba qué aprendiste</h3><p>Sin mirar, explica la idea con tus palabras. Señala un dato que la sostenga y aplícala a un caso nuevo. Después contrasta tu explicación con el texto.</p><p><strong>Antes de citar:</strong> comprueba quién escribió el documento, cuándo, para quién y si cita sus fuentes.</p>'
  area.append(transfer);heading.focus()
+}
+function questionFromFragment(question, hit, fromDraft){
+ const name=(fromDraft?el('subject').value.trim():reading?.name)||'Apuntes sin título'
+ if(!fromDraft&&!prepareFromReading())return
+ if(el('item0'))staged=staged.map((_,i)=>({...readFields(i),hidden:el('item'+i).hidden})).filter(row=>!row.hidden)
+ else staged=[]
+ if(staged.length>=50)return fail('Guarda las preguntas en revisión antes de añadir otra.')
+ const fragmento={documento:name.slice(0,70),parrafo:hit.paragraph,cita:hit.quote.slice(0,12000)}
+ staged.push({pregunta:question,explicacion:fragmento.cita,pista:'',fuente:fragmento.documento+' · párrafo '+fragmento.parrafo,fragmento})
+ renderPreview(false)
+ el('q'+(staged.length-1)).focus()
+}
+function validFragment(fragment){
+ return fragment&&typeof fragment.documento==='string'&&fragment.documento.trim()&&fragment.documento.length<=70&&
+  Number.isSafeInteger(fragment.parrafo)&&fragment.parrafo>0&&typeof fragment.cita==='string'&&
+  Boolean(fragment.cita.trim())&&fragment.cita.length<=12000
+}
+function showQuestionSource(){
+ const active=s.active
+ const card=active?.show?all.find(q=>q.id===active.ids[active.index]):null
+ if(!validFragment(card?.fragmento))return
+ const {documento,parrafo,cita}=card.fragmento
+ const original=asArray(s.materials).find(item=>item.name===documento&&item.text.includes(cita))
+ const dialog=document.createElement('dialog'),heading=document.createElement('h2'),close=document.createElement('button')
+ dialog.className='questionSource'
+ heading.id='questionSourceTitle';heading.textContent=documento
+ dialog.setAttribute('aria-labelledby',heading.id)
+ const label=document.createElement('p')
+ label.textContent=original?'Párrafo '+parrafo+' en los apuntes de origen':'Fragmento guardado · párrafo '+parrafo+' del documento de origen'
+ const quote=document.createElement('blockquote');quote.textContent=cita
+ dialog.append(heading,label,quote)
+ if(original){
+  const details=document.createElement('details'),summary=document.createElement('summary'),text=document.createElement('div')
+  summary.textContent='Leer el documento completo';text.className='sourceDocument'
+  const at=original.text.indexOf(cita),mark=document.createElement('mark');mark.textContent=cita
+  text.append(document.createTextNode(original.text.slice(0,at)),mark,document.createTextNode(original.text.slice(at+cita.length)))
+  details.append(summary,text);dialog.append(details)
+ }
+ close.type='button';close.className='soft';close.textContent='Volver al repaso'
+ close.addEventListener('click',()=>dialog.close())
+ const opener=document.activeElement
+ dialog.addEventListener('close',()=>{dialog.remove();opener?.focus()},{once:true})
+ dialog.append(close);document.body.append(dialog);dialog.showModal()
 }
 function creator(){method=0;staged=[];return `<section class="box setup studyEntry">
 <h1>¿Qué quieres estudiar?</h1><p>Pega tus apuntes o sube un archivo. Puedes leerlos, buscar una idea o preparar preguntas.</p>
@@ -5914,7 +5962,7 @@ function prepareFromReading(){
  if(!reading)return
  const material=reading
  if(studyDraft?.fields.raw?.trim()&&studyDraft.fields.raw.trim()!==material.text&&!confirm('¿Abrir estos apuntes en el editor? Se reemplazará el borrador actual.'))return
- go(7);switchKind(0);el('subject').value=material.name;el('raw').value=material.text;fillMode();refreshDesk();el('raw').focus()
+ go(7);switchKind(0);el('subject').value=material.name;el('raw').value=material.text;fillMode();refreshDesk();el('raw').focus();return true
 }
 function readingPage(){
  const entries=asArray(s.materials)
@@ -5931,19 +5979,19 @@ function sample(){let a=document.createElement('a');a.href='data:text/csv;charse
 function extract(t,m){return t.trim().replace(/:\s*\n(?:[-•*]\s*[^\n]+\n?)+/g,x=>x.trim().replace(/\n[-•*]\s*/g,' ')).split(/\n+|(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚ¿])/).map(x=>x.trim()).filter(Boolean).map((x,i)=>smartQuestion(x,m,i))}
 function csv(t){let out=Papa.parse(t,{header:true,skipEmptyLines:'greedy',delimitersToGuess:[',',';','\t'],transformHeader:x=>x.trim().toLowerCase().replace('ó','o')});if(out.errors.length)throw Error('CSV');return out.data}
 
-function readFields(id){return {pregunta:el('q'+id).value.trim(),pista:el('p'+id).value.trim(),explicacion:el('a'+id).value.trim(),fuente:el('f'+id)?.value.trim()||''}}
+function readFields(id){return {pregunta:el('q'+id).value.trim(),pista:el('p'+id).value.trim(),explicacion:el('a'+id).value.trim(),fuente:el('f'+id)?.value.trim()||'',...(validFragment(staged[id]?.fragmento)?{fragmento:staged[id].fragmento}:{})}}
 function fail(msg){el('err').textContent=msg;el('err').scrollIntoView({block:'center'})}
 const teacherFormat='despega-paquete-docente'
 const teacherLimits={rows:500,bytes:2000000}
 function normalizedKey(value){return value.normalize('NFC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('es')}
 function contentFields(value){
- return {pregunta:value.pregunta,explicacion:value.explicacion,pista:value.pista??'',fuente:value.fuente??''}
+ return {pregunta:value.pregunta,explicacion:value.explicacion,pista:value.pista??'',fuente:value.fuente??'',...(validFragment(value.fragmento)?{fragmento:value.fragmento}:{})}
 }
 function validContent(row,allowMissingAnswer=false,allowMissingQuestion=false){
  return row&&typeof row.pregunta==='string'&&(allowMissingQuestion||row.pregunta.trim())&&row.pregunta.length<=2000&&
  typeof (row.explicacion??'')==='string'&&(allowMissingAnswer||row.explicacion?.trim())&&(row.explicacion??'').length<=12000&&
  typeof (row.pista??'')==='string'&&(row.pista??'').length<=2000&&
- typeof (row.fuente??'')==='string'&&(row.fuente??'').length<=500
+ typeof (row.fuente??'')==='string'&&(row.fuente??'').length<=500&&(row.fragmento===undefined||Boolean(validFragment(row.fragmento)))
 }
 const spreadsheetPrefix=/^(?:\s*[=+\-@]|[\t\r\n]|')/u
 function csvCell(value){return spreadsheetPrefix.test(value)?"'"+value:value}
@@ -5962,11 +6010,15 @@ function selectTeacherFormat(text,isJson){
   throw Error('El CSV debe contener una sola materia y una versión de paquete compatible.')
  }
  return {subject:originalCsvCell(materia),mode:/^[0-2]$/.test(modo)?Number(modo):null,
-  rows:rows.map(row=>Object.fromEntries(Object.entries(contentFields(row)).map(([key,value])=>[key,originalCsvCell(value)]))),teacher:true}
+  rows:rows.map(row=>{
+   const content=Object.fromEntries(Object.entries(contentFields(row)).map(([key,value])=>[key,originalCsvCell(value)]))
+   if(row.documento||row.parrafo||row.cita)content.fragmento={documento:originalCsvCell(row.documento),parrafo:Number(row.parrafo),cita:originalCsvCell(row.cita)}
+   return content
+  }),teacher:true}
 }
 function teacherPanel(){
  const routes=(s.routes||[]).map((route,index)=>({route,index})).filter(({route,index})=>!isExampleMatter(index+3)&&route.rows.some(row=>validContent(row)))
- return `<details class="reviewGroup teacherPanel"><summary>Paquetes docentes</summary><p>Comparte preguntas, explicaciones, pistas y fuentes de una materia.</p>
+ return `<details class="reviewGroup teacherPanel"><summary>Paquetes docentes</summary><p>Comparte preguntas, explicaciones, pistas, fuentes y fragmentos vinculados de una materia.</p>
  <button type="button" class="soft" onclick="go(7);switchKind(3);el('file').focus()">Importar JSON o CSV</button>
  ${routes.length?`<label for="teacherSubject">Materia para exportar</label><select id="teacherSubject">${routes.map(({route,index})=>`<option value="${index}" ${selectedReview===index+3?'selected':''}>${esc(route.name)}</option>`).join('')}</select>
  <div class="row wrap"><button type="button" class="soft" onclick="downloadTeacher('json')">Exportar JSON</button><button type="button" class="soft" onclick="downloadTeacher('csv')">Exportar CSV</button></div><small>El archivo excluye el avance, los intentos y las reflexiones del estudiante.</small>`:'<p>Guarda al menos una pregunta propia con su explicación para poder exportarla.</p>'}
@@ -5981,7 +6033,8 @@ function teacherFile(route,format){
  const metadata={formato:teacherFormat,version:1,materia:route.name,modo:mode}
  const data=format==='json'?JSON.stringify({...metadata,preguntas:questions},null,2):
   '\uFEFF'+Papa.unparse(questions.map(row=>({...metadata,materia:csvCell(route.name),
-   ...Object.fromEntries(Object.entries(row).map(([key,value])=>[key,csvCell(value)]))})))
+   pregunta:csvCell(row.pregunta),explicacion:csvCell(row.explicacion),pista:csvCell(row.pista),fuente:csvCell(row.fuente),
+   documento:csvCell(row.fragmento?.documento||''),parrafo:row.fragmento?.parrafo||'',cita:csvCell(row.fragmento?.cita||'')})))
  if(new Blob([data]).size>teacherLimits.bytes)throw Error('El archivo supera 2 MB. Divide la materia en archivos más pequeños.')
  return {data,questions:questions.length,omitted:route.rows.length-questions.length}
 }
@@ -6032,7 +6085,7 @@ async function previewRows(){
 }
 
 function renderPreview(scroll=true){
- el('preview').innerHTML=`<h2>Revisa tus preguntas</h2><p>${method===2?'Las preguntas se programarán para mañana.':'Lee cada pregunta junto con su respuesta. Edita lo que haga falta y quita las que no quieras repasar.'}</p>${staged.map((v,i)=>`<div class="note" id="item${i}" ${v.hidden?'hidden':''}><div class="spread"><strong>Pregunta ${i+1}</strong><button onclick="el('item${i}').hidden=true">Quitar</button></div>${fields(i,v)}</div>`).join('')}<button class="primary" onclick="commitRows()">Guardar en mi materia</button>`
+ el('preview').innerHTML=`<h2>Revisa tus preguntas</h2><p>${method===2?'Las preguntas se programarán para mañana.':'Lee cada pregunta junto con su respuesta. Edita lo que haga falta y quita las que no quieras repasar.'}</p>${staged.map((v,i)=>`<div class="note" id="item${i}" ${v.hidden?'hidden':''}><div class="spread"><strong>Pregunta ${i+1}</strong><button onclick="el('item${i}').hidden=true">Quitar</button></div>${fields(i,v)}${validFragment(v.fragmento)?`<p><small>Fragmento vinculado · ${esc(v.fragmento.documento)}, párrafo ${v.fragmento.parrafo}</small></p>`:''}</div>`).join('')}<button class="primary" onclick="commitRows()">Guardar en mi materia</button>`
  if(scroll){el('preview').querySelector('h2').setAttribute('tabindex','-1');el('preview').querySelector('h2').focus()}
 }
 function commitRows(){let name=el('subject').value.trim(),mode=+el('mode').value,rows=staged.map((_,i)=>el('item'+i).hidden?null:readFields(i)).filter(Boolean);if(!name||name.length>70||!rows.length||rows.some(x=>!validContent(x,method===2)))return fail('Completa cada reto. Máximo 2.000 caracteres por pregunta o pista y 12.000 por explicación.');s.routes??=[];let route=s.routes.find(x=>normalizedKey(x.name)===normalizedKey(name));if(!route){route={name,mode,rows:[]};s.routes.push(route)}
